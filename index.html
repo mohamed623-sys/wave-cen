@@ -1,749 +1,588 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#120a10">
-<title>ستوديو وعد — نموذج شات بوت وحجز (تجريبي)</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أكاديمية القائد لتعليم القيادة | نموذج تجريبي</title>
 <style>
-  :root{
-    --bg:#120a10; --bg2:#1b0f18; --card:rgba(255,255,255,.055);
-    --line:rgba(255,255,255,.10);
-    --rose:#f7bda9; --rose2:#e2745c; --gold:#ffd9a8;
-    --cream:#fdf1ea; --muted:#bfa6ae; --green:#8fdcb2;
-    --shadow:0 18px 40px rgba(0,0,0,.45);
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html,body{margin:0; padding:0}
-  body{
-    font-family:'Noto Kufi Arabic','Segoe UI',system-ui,sans-serif;
-    background:var(--bg); color:var(--cream);
-    min-height:100vh; overflow-x:hidden;
-    line-height:1.75;
-  }
-  /* ---------- background ---------- */
-  .bgwrap{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none}
-  .blob{position:absolute; border-radius:50%; filter:blur(60px); opacity:.55}
-  .b1{width:340px;height:340px; background:radial-gradient(circle at 30% 30%, #e2745c, transparent 70%); top:-90px; right:-70px; animation:float1 16s ease-in-out infinite}
-  .b2{width:300px;height:300px; background:radial-gradient(circle at 40% 40%, #7a3f6a, transparent 70%); bottom:6%; left:-90px; animation:float2 19s ease-in-out infinite}
-  .b3{width:260px;height:260px; background:radial-gradient(circle at 50% 50%, #c98b4f, transparent 72%); top:38%; right:-110px; opacity:.35; animation:float3 22s ease-in-out infinite}
-  @keyframes float1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-26px,34px,0) scale(1.12)}}
-  @keyframes float2{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(30px,-28px,0) scale(1.08)}}
-  @keyframes float3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-18px,-22px,0) scale(1.15)}}
-  .grain{position:absolute; inset:0; opacity:.05;
-    background-image:radial-gradient(rgba(255,255,255,.6) 1px, transparent 1px);
-    background-size:3px 3px; mix-blend-mode:overlay}
-
-  /* ---------- intro ---------- */
-  #intro{position:fixed; inset:0; z-index:60; background:#0d060b;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
-    transition:opacity .7s ease, visibility .7s}
-  #intro.done{opacity:0; visibility:hidden}
-  .lens{width:118px; height:118px; position:relative; animation:lensSpin 3.2s linear infinite}
-  .lens svg{width:100%; height:100%; display:block}
-  .lens .blade{transform-origin:60px 60px; animation:iris 1.5s cubic-bezier(.22,1,.36,1) both}
-  @keyframes iris{from{opacity:0; transform:rotate(-40deg) scale(.55)}to{opacity:1; transform:rotate(0) scale(1)}}
-  @keyframes lensSpin{to{transform:rotate(360deg)}}
-  .lens::after{content:""; position:absolute; inset:-16px; border-radius:50%;
-    border:1px solid rgba(247,189,169,.35); animation:ring 1.8s ease-out infinite}
-  @keyframes ring{0%{transform:scale(.85); opacity:.9}100%{transform:scale(1.25); opacity:0}}
-  .introName{display:flex; gap:12px; font-size:30px; font-weight:800; letter-spacing:.5px}
-  .introName span{display:inline-block; opacity:0; transform:translateY(14px);
-    animation:wordIn .9s cubic-bezier(.22,1,.36,1) forwards}
-  .introName span:nth-child(1){animation-delay:.55s}
-  .introName span:nth-child(2){animation-delay:.8s; color:var(--rose)}
-  @keyframes wordIn{to{opacity:1; transform:translateY(0)}}
-  .introSub{font-size:12px; color:var(--muted); opacity:0; animation:wordIn .9s .1.05s forwards}
-  .flash{position:fixed; inset:0; background:#fff; opacity:0; z-index:61; pointer-events:none}
-  .flash.go{animation:flash .55s ease-out}
-  @keyframes flash{0%{opacity:0}12%{opacity:.42}100%{opacity:0}}
-
-  /* ---------- shell ---------- */
-  .shell{position:relative; z-index:1; max-width:520px; margin:0 auto; padding:0 0 122px}
-  .banner{
-    position:sticky; top:0; z-index:30;
-    display:flex; align-items:center; gap:8px;
-    padding:9px 14px; font-size:11px; line-height:1.5;
-    background:linear-gradient(90deg, rgba(255,217,168,.16), rgba(226,116,92,.16));
-    border-bottom:1px solid rgba(255,217,168,.22);
-    backdrop-filter:blur(14px); color:#ffe9d4;
-  }
-  .banner b{font-weight:800}
-  .banner .dot{width:7px;height:7px;border-radius:50%;background:var(--gold); flex:0 0 auto;
-    box-shadow:0 0 0 0 rgba(255,217,168,.7); animation:pulseDot 2s infinite}
-  @keyframes pulseDot{70%{box-shadow:0 0 0 9px rgba(255,217,168,0)}100%{box-shadow:0 0 0 0 rgba(255,217,168,0)}}
-
-  /* ---------- header ---------- */
-  header{padding:22px 18px 8px; display:flex; align-items:center; gap:12px}
-  .mark{width:52px;height:52px; border-radius:16px; flex:0 0 auto;
-    background:linear-gradient(145deg,#2a1622,#3a1f2c); border:1px solid rgba(247,189,169,.25);
-    display:grid; place-items:center; box-shadow:var(--shadow); position:relative; overflow:hidden}
-  .mark svg{width:30px;height:30px}
-  .mark::before{content:""; position:absolute; inset:-40%; background:conic-gradient(from 0deg, transparent, rgba(247,189,169,.82), transparent 40%);
-    animation:sheen 4.5s linear infinite}
-  @keyframes sheen{to{transform:rotate(360deg)}}
-  h1{font-size:20px; margin:0; font-weight:800; letter-spacing:.3px}
-  .tag{font-size:11.5px; color:var(--muted); margin-top:2px}
-  .live{display:inline-flex; align-items:center; gap:5px; font-size:10px; color:var(--green);
-    border:1px solid rgba(143,220,178,.3); background:rgba(143,220,178,.08); padding:2px 8px; border-radius:99px; margin-inline-start:6px}
-  .live i{width:6px; height:6px; border-radius:50%; background:var(--green); display:inline-block;
-    box-shadow:0 0 0 0 rgba(143,220,178,.7); animation:pulseDot 2s infinite}
-
-  /* ---------- tabs ---------- */
-  .tabs{display:flex; gap:6px; margin:14px 16px 0; padding:5px; border-radius:16px;
-    background:rgba(255,255,255,.045); border:1px solid var(--line); position:relative}
-  .tab{flex:1; border:0; background:none; color:var(--muted); font-family:inherit; font-size:12.5px;
-    font-weight:700; padding:9px 4px; border-radius:12px; cursor:pointer; transition:color .25s; z-index:1}
-  .tab.on{color:#231016}
-  .pill{position:absolute; top:5px; bottom:5px; left:0; width:0; border-radius:12px; z-index:0;
-    background:linear-gradient(135deg,var(--gold),var(--rose));
-    transition:transform .42s cubic-bezier(.22,1,.36,1), width .42s cubic-bezier(.22,1,.36,1);
-    box-shadow:0 8px 20px rgba(226,116,92,.35)}
-
-  .panel{display:none; padding:14px 16px 0}
-  .panel.on{display:block; animation:panelIn .5s cubic-bezier(.22,1,.36,1)}
-  @keyframes panelIn{from{opacity:0; transform:translateY(12px)}to{opacity:1; transform:none}}
-
-  /* ---------- chat ---------- */
-  .chatbox{display:flex; flex-direction:column; gap:10px; min-height:300px}
-  .msg{max-width:86%; padding:11px 14px; border-radius:18px; font-size:13.5px; line-height:1.8;
-    opacity:0; transform:translateY(10px) scale(.97); animation:pop .45s cubic-bezier(.22,1,.36,1) forwards;
-    position:relative; word-break:break-word}
-  @keyframes pop{to{opacity:1; transform:none}}
-  .msg.bot{align-self:flex-start; background:rgba(255,255,255,.07); border:1px solid var(--line);
-    border-bottom-right-radius:6px}
-  .msg.me{align-self:flex-end; background:linear-gradient(135deg,rgba(226,116,92,.95),rgba(247,189,169,.92));
-    color:#2a1114; font-weight:600; border-bottom-left-radius:6px}
-  .msg .meta{display:block; font-size:9.5px; color:var(--muted); margin-top:4px; font-weight:400}
-  .typing{align-self:flex-start; display:flex; gap:4px; padding:12px 16px; border-radius:18px;
-    background:rgba(255,255,255,.07); border:1px solid var(--line)}
-  .typing i{width:6px;height:6px;border-radius:50%; background:var(--rose); display:block; animation:bounce 1.1s infinite}
-  .typing i:nth-child(2){animation-delay:.15s} .typing i:nth-child(3){animation-delay:.3s}
-  @keyframes bounce{0%,60%,100%{transform:translateY(0); opacity:.4}30%{transform:translateY(-5px); opacity:1}}
-  .chips{display:flex; flex-wrap:wrap; gap:7px; margin:4px 0 10px}
-  .chip{border:1px solid rgba(247,189,169,.35); background:rgba(247,189,169,.08); color:var(--cream);
-    font-family:inherit; font-size:11.5px; font-weight:600; padding:7px 12px; border-radius:99px; cursor:pointer;
-    transition:transform .18s, background .25s}
-  .chip:active{transform:scale(.95)}
-  .chip:hover{background:rgba(247,189,169,.16)}
-  .composer{display:flex; gap:8px; margin-top:6px; align-items:center}
-  .composer input{flex:1; background:rgba(255,255,255,.05); border:1px solid var(--line);
-    border-radius:14px; padding:11px 14px; color:var(--cream); font-family:inherit; font-size:12.5px; outline:none}
-  .composer input:focus{border-color:rgba(247,189,169,.5)}
-  .send{width:42px;height:42px; flex:0 0 auto; border-radius:14px; border:0; cursor:pointer;
-    background:linear-gradient(135deg,var(--gold),var(--rose)); display:grid; place-items:center; color:#2a1114}
-  .send svg{width:18px;height:18px; transform:scaleX(-1)}
-
-  /* ---------- cards / sections ---------- */
-  .card{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px;
-    margin-bottom:12px; box-shadow:var(--shadow)}
-  .secTitle{font-size:13px; font-weight:800; margin:0 0 10px; display:flex; align-items:center; gap:8px}
-  .secTitle small{font-weight:400; color:var(--muted); font-size:10.5px}
-  .muted{color:var(--muted); font-size:11.5px}
-
-  .types{display:grid; grid-template-columns:1fr 1fr; gap:10px}
-  .type{border:1px solid var(--line); background:rgba(255,255,255,.04); border-radius:18px;
-    padding:14px 12px; cursor:pointer; font-family:inherit; color:var(--cream); text-align:right;
-    transition:transform .2s, border-color .25s, background .25s; position:relative; overflow:hidden}
-  .type:active{transform:scale(.97)}
-  .type .ico{display:block; margin-bottom:7px; color:var(--gold)}
-  .type .ico svg{width:24px; height:24px; display:block}
-  .type b{display:block; font-size:12.5px; font-weight:800}
-  .type span{display:block; font-size:10px; color:var(--muted); margin-top:2px; line-height:1.6}
-  .type.sel{border-color:rgba(247,189,169,.75); background:linear-gradient(150deg,rgba(226,116,92,.22),rgba(255,217,168,.08));
-    box-shadow:0 10px 24px rgba(226,116,92,.18)}
-  .type.sel::after{content:""; position:absolute; top:13px; left:13px; width:9px; height:5px;
-    border-left:2px solid var(--gold); border-bottom:2px solid var(--gold); transform:rotate(-45deg)}
-
-  .days{display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; scrollbar-width:none}
-  .days::-webkit-scrollbar{display:none}
-  .day{flex:0 0 auto; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--cream);
-    border-radius:16px; padding:10px 13px; font-family:inherit; cursor:pointer; text-align:center; min-width:66px;
-    transition:transform .2s, border-color .25s, background .25s}
-  .day b{display:block; font-size:12px; font-weight:800}
-  .day span{display:block; font-size:10px; color:var(--muted)}
-  .day.sel{border-color:rgba(247,189,169,.75); background:linear-gradient(160deg,rgba(226,116,92,.26),rgba(255,217,168,.10))}
-
-  .slots{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px}
-  .slot{border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--cream);
-    border-radius:13px; padding:9px 4px; font-family:inherit; font-size:11.5px; font-weight:600; cursor:pointer;
-    transition:transform .2s, border-color .25s, background .25s}
-  .slot.sel{border-color:rgba(247,189,169,.75); background:linear-gradient(160deg,rgba(226,116,92,.26),rgba(255,217,168,.10))}
-
-  .field{margin-bottom:10px}
-  .field label{display:block; font-size:11px; color:var(--muted); margin-bottom:5px; font-weight:600}
-  .field input{width:100%; background:rgba(255,255,255,.05); border:1px solid var(--line);
-    border-radius:13px; padding:11px 13px; color:var(--cream); font-family:inherit; font-size:12.5px; outline:none}
-  .field input:focus{border-color:rgba(247,189,169,.5)}
-
-  .btn{width:100%; border:0; border-radius:16px; padding:14px; font-family:inherit; font-size:13.5px;
-    font-weight:800; cursor:pointer; background:linear-gradient(135deg,var(--gold),var(--rose)); color:#2a1114;
-    box-shadow:0 12px 26px rgba(226,116,92,.28); transition:transform .18s, box-shadow .25s;
-    position:relative; overflow:hidden}
-  .btn:active{transform:scale(.98)}
-  .btn.ghost{background:rgba(255,255,255,.06); color:var(--cream); border:1px solid var(--line); box-shadow:none}
-  .btn::after{content:""; position:absolute; top:0; bottom:0; width:40%; left:-60%;
-    background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent); transform:skewX(-18deg);
-    animation:shine 3.4s ease-in-out infinite}
-  .btn.ghost::after{display:none}
-  @keyframes shine{0%,55%{left:-60%}85%,100%{left:120%}}
-  .btnRow{display:flex; gap:8px; margin-top:6px}
-
-  .steps{display:flex; gap:6px; margin-bottom:14px}
-  .steps i{height:3px; flex:1; border-radius:9px; background:rgba(255,255,255,.12); transition:background .4s}
-  .steps i.on{background:linear-gradient(90deg,var(--gold),var(--rose))}
-
-  /* ---------- confirmation ---------- */
-  .confirmCard{text-align:center; padding:16px 14px 14px; position:relative; overflow:hidden;
-    animation:panelIn .55s cubic-bezier(.22,1,.36,1)}
-  .checkWrap{width:56px; height:56px; margin:0 auto 8px; border-radius:50%;
-    background:radial-gradient(circle, rgba(143,220,178,.22), rgba(143,220,178,.05));
-    border:1px solid rgba(143,220,178,.4); display:grid; place-items:center; position:relative}
-  .checkWrap::before{content:""; position:absolute; inset:-10px; border-radius:50%;
-    border:1px solid rgba(143,220,178,.25); animation:ring 2.2s ease-out infinite}
-  .checkWrap svg{width:28px;height:28px}
-  .checkWrap path{stroke:var(--green); stroke-width:4; fill:none; stroke-linecap:round; stroke-linejoin:round;
-    stroke-dasharray:60; stroke-dashoffset:60; animation:draw .8s .15s cubic-bezier(.22,1,.36,1) forwards}
-  @keyframes draw{to{stroke-dashoffset:0}}
-  .summary{display:flex; flex-direction:column; gap:0; margin:12px 0 8px; text-align:right;
-    border-top:1px dashed rgba(255,255,255,.12)}
-  .srow{display:flex; justify-content:space-between; gap:10px; padding:5px 2px;
-    border-bottom:1px dashed rgba(255,255,255,.12); font-size:11px}
-  .srow span{color:var(--muted)} .srow b{font-weight:700}
-  .code{display:inline-block; font-family:ui-monospace,monospace; font-size:14px; letter-spacing:2px;
-    color:var(--gold); background:rgba(255,217,168,.08); border:1px dashed rgba(255,217,168,.35);
-    padding:5px 13px; border-radius:11px; margin:4px 0}
-  .note{font-size:10.5px; line-height:1.9; color:var(--muted); background:rgba(255,255,255,.04);
-    border:1px solid var(--line); border-radius:14px; padding:9px 11px; margin-top:9px; text-align:right}
-  .note b{color:#ffe0c9}
-  .confetti{position:absolute; inset:0; pointer-events:none; overflow:hidden}
-  .confetti i{position:absolute; width:7px;height:7px; border-radius:2px; opacity:0;
-    animation:fall 2.6s ease-in forwards}
-  @keyframes fall{0%{opacity:1; transform:translateY(-10px) rotate(0)}100%{opacity:0; transform:translateY(320px) rotate(420deg)}}
-
-  /* ---------- about ---------- */
-  .infoRow{display:flex; gap:11px; padding:11px 0; border-bottom:1px dashed rgba(255,255,255,.1); font-size:12.5px}
-  .infoRow:last-child{border:0}
-  .infoRow .ic{width:32px;height:32px; border-radius:11px; flex:0 0 auto; display:grid; place-items:center;
-    background:rgba(247,189,169,.10); border:1px solid rgba(247,189,169,.22); color:var(--rose)}
-  .infoRow .ic svg{width:17px;height:17px}
-  .infoRow b{display:block; font-size:12.5px; font-weight:700}
-  .infoRow span{display:block; font-size:10.5px; color:var(--muted); margin-top:1px}
-  a.call{color:var(--gold); text-decoration:none; font-weight:700}
-  .srcList{font-size:10.5px; color:var(--muted); line-height:2}
-  .srcList a{color:#e8b9a6; text-decoration:none; word-break:break-all}
-
-  footer{padding:22px 18px 8px; text-align:center; font-size:10px; color:#8d737d; line-height:2}
-  footer b{color:#c9a9b4}
-
-  /* ---------- tab bar ---------- */
-  nav.tabbar{position:fixed; bottom:0; left:0; right:0; z-index:40;
-    max-width:520px; margin:0 auto; padding:8px 14px calc(8px + env(safe-area-inset-bottom));
-    background:linear-gradient(180deg, rgba(18,10,16,.75), rgba(18,10,16,.97));
-    backdrop-filter:blur(18px); border-top:1px solid var(--line); display:flex; gap:6px}
-  nav.tabbar button{flex:1; border:0; background:none; color:var(--muted); font-family:inherit;
-    font-size:10px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:3px;
-    padding:7px 2px; cursor:pointer; border-radius:14px; transition:color .25s, background .25s}
-  nav.tabbar button svg{width:20px;height:20px; stroke:currentColor; fill:none; stroke-width:1.7}
-  nav.tabbar button.on{color:var(--rose); background:rgba(247,189,169,.08)}
-
-  @media (prefers-reduced-motion: reduce){
-    *{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
-  }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b1220;--card:#131c2f;--card2:#1a2540;--gold:#ffc233;--gold2:#ff9d1c;--tx:#f2f5fb;--mut:#9aa8c4;--ok:#35d07f}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:520px;margin:0 auto;background:var(--bg);overflow:hidden}
+.bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;animation:fl 14s ease-in-out infinite alternate}
+.b1{width:260px;height:260px;background:#ff9d1c;top:-80px;right:-60px}
+.b2{width:300px;height:300px;background:#2b5cff;bottom:-100px;left:-100px;animation-delay:-5s}
+@keyframes fl{to{transform:translate(40px,50px) scale(1.15)}}
+.banner{position:relative;z-index:5;background:var(--gold);color:#201500;font-size:12px;font-weight:700;text-align:center;padding:7px 10px;line-height:1.4}
+header{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-items:center;flex:none}
+.logo svg{width:26px;height:26px;animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+header h1{font-size:16px;line-height:1.2}
+header small{color:var(--mut);font-size:11px}
+.tabs{position:relative;z-index:2;display:flex;margin:0 14px 8px;background:var(--card);border-radius:14px;padding:4px}
+.pill{position:absolute;top:4px;bottom:4px;width:calc((100% - 8px)/3);background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:11px;transition:transform .35s cubic-bezier(.5,1.4,.5,1);right:4px}
+.tab{flex:1;position:relative;z-index:1;background:none;padding:10px 4px;font-size:14px;font-weight:700;color:var(--mut);transition:color .3s}
+.tab.on{color:#201500}
+main{position:relative;z-index:2;flex:1;min-height:0;overflow:hidden}
+.pane{position:absolute;inset:0;display:none;flex-direction:column;animation:in .4s ease}
+.pane.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+/* chat */
+#msgs{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:84%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.6;animation:pop .3s ease;white-space:pre-line;word-wrap:break-word}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(8px)}}
+.m.bot{background:var(--card2);border-top-right-radius:4px;align-self:flex-start}
+.m.me{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#201500;border-top-left-radius:4px;align-self:flex-end;font-weight:600}
+.typing{display:flex;gap:4px;padding:12px 14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{transform:translateY(-5px);background:var(--gold)}}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:6px 14px;scrollbar-width:none;flex:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:var(--card);border:1px solid #2a3a60;border-radius:20px;padding:8px 13px;font-size:13px;color:var(--gold);white-space:nowrap}
+.chip:active{transform:scale(.95)}
+.send{display:flex;gap:8px;padding:8px 14px calc(10px + env(safe-area-inset-bottom));flex:none}
+.send input{flex:1;min-width:0;background:var(--card);border:1px solid #2a3a60;border-radius:22px;padding:11px 15px;color:var(--tx);font:inherit;font-size:15px;outline:none}
+.send input:focus{border-color:var(--gold)}
+.send button{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-items:center;flex:none}
+.send svg{width:20px;height:20px;transform:scaleX(-1)}
+/* booking */
+.scroll{flex:1;overflow-y:auto;padding:6px 14px 20px}
+.steps{display:flex;gap:6px;margin:4px 0 12px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--card2);transition:background .4s}
+.steps i.on{background:var(--gold)}
+h2{font-size:18px;margin-bottom:4px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:12px}
+.opt{display:block;width:100%;text-align:right;background:var(--card);border:1px solid #2a3a60;border-radius:14px;padding:13px 14px;margin-bottom:9px;transition:.2s}
+.opt:active{transform:scale(.98)}
+.opt.sel{border-color:var(--gold);background:var(--card2)}
+.opt b{display:block;font-size:15px}
+.opt span{color:var(--mut);font-size:12.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid .opt{margin:0;text-align:center}
+.back{background:none;color:var(--mut);font-size:13px;padding:8px 0}
+.field{display:block;margin-bottom:11px}
+.field span{display:block;font-size:13px;color:var(--mut);margin-bottom:5px}
+.field input{width:100%;background:var(--card);border:1px solid #2a3a60;border-radius:12px;padding:12px;color:var(--tx);font:inherit;font-size:15px;outline:none}
+.field input:focus{border-color:var(--gold)}
+.go{width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#201500;font-weight:800;font-size:16px;margin-top:6px}
+.go:disabled{opacity:.4}
+.err{color:#ff7a7a;font-size:12.5px;min-height:18px;margin-bottom:4px}
+/* done */
+.done{text-align:center;padding-top:8px}
+.ck{width:88px;height:88px;margin:6px auto 10px}
+.ck circle{stroke:var(--ok);stroke-width:4;fill:none;stroke-dasharray:252;stroke-dashoffset:252;animation:dr .7s ease forwards}
+.ck path{stroke:var(--ok);stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:dr .5s .6s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.sum{background:var(--card);border-radius:16px;padding:6px 14px;margin:12px 0;text-align:right}
+.sum div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #223055;font-size:14px}
+.sum div:last-child{border:0}
+.sum em{font-style:normal;color:var(--mut)}
+.note{background:#2a2410;border:1px solid #5b4a14;color:#ffdf8a;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6}
+.conf{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:fall 2.4s ease-in forwards;z-index:9}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+/* about */
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:11px}
+.card h3{font-size:15px;color:var(--gold);margin-bottom:8px}
+.card p,.card li{font-size:14px;line-height:1.8;color:#dde4f3}
+.card ul{list-style:none}
+.card li{padding:5px 0;border-bottom:1px solid #223055}
+.card li:last-child{border:0}
+.card a{color:var(--gold);text-decoration:none;font-weight:700}
+.src{color:var(--mut);font-size:11.5px;line-height:1.7;padding:4px 2px 12px}
+.src a{color:var(--mut)}
+/* intro */
+#intro{position:absolute;inset:0;z-index:20;background:#05080f;transition:opacity .7s,visibility .7s}
+#intro.hide{opacity:0;visibility:hidden}
+#ic,#bgc{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bgc{opacity:.55}
+.ititle{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none;padding:0 16px}
+.t0{font-size:20px;letter-spacing:6px;color:#fff;opacity:0;transform:translateY(20px);transition:all .8s}
+.t1{font-size:58px;font-weight:900;line-height:1.3;opacity:0;transform:scale(1.5);filter:blur(14px);transition:all 1s cubic-bezier(.2,.8,.2,1);background:linear-gradient(90deg,#ffc233,#ff9d1c,#ffe08a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.t2{font-size:14px;color:#c4cee6;margin-top:8px;opacity:0;transition:opacity 1s}
+.show{opacity:1!important;transform:none!important;filter:none!important}
+.skip{position:absolute;top:60px;left:14px;z-index:3;background:#1a2540cc;padding:6px 12px;border-radius:14px;font-size:12px;color:#c4cee6}
 </style>
 </head>
 <body>
-
-<div class="bgwrap">
-  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
-  <div class="grain"></div>
+<div id="app">
+<div class="bg"><canvas id="bgc"></canvas></div>
+<div class="banner">نموذج تجريبي من محمد طارق، مش الصفحة الرسمية للأكاديمية</div>
+<header>
+<div class="logo"><svg viewBox="0 0 64 64" fill="none" stroke="#201500" stroke-width="5" stroke-linecap="round"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="6" fill="#201500"/><path d="M6 32h20M38 32h20M32 38v20"/></svg></div>
+<div><h1>أكاديمية القائد</h1><small>لتعليم قيادة السيارات · الإسكندرية</small></div>
+</header>
+<div class="tabs"><div class="pill" id="pill"></div>
+<button class="tab on" data-t="0">الشات</button><button class="tab" data-t="1">الحجز</button><button class="tab" data-t="2">عن الأكاديمية</button></div>
+<main>
+<section class="pane on" id="p0">
+<div id="msgs"></div>
+<div class="chips" id="chips"></div>
+<div class="send" id="sf"><input id="in" placeholder="اكتب سؤالك هنا..." autocomplete="off"><button id="sb" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="#201500"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></div>
+</section>
+<section class="pane" id="p1"><div class="scroll" id="bk"></div></section>
+<section class="pane" id="p2"><div class="scroll">
+<div class="card"><h3>عن الأكاديمية</h3><p>تعليم وتدريب على قيادة السيارات وقواعد السلامة المرورية، على سيارات مانيوال عادية وحديثة وأوتوماتيك، بمدربين ومدربات. وتأهيل نظري وعملي لاختبارات الرخصة الخاصة والمهنية.</p></div>
+<div class="card"><h3>الكورسات</h3><ul>
+<li><b>كورس مبتدئين:</b> من 8 لـ 12 حصة حسب الأداء. لمن ليس لديه فكرة ولا رخصة.</li>
+<li><b>كورس تكميلي:</b> من 6 لـ 10 حصص. لمن لديه فكرة سابقة ولا رخصة.</li>
+<li><b>كورس ممارسة:</b> من 3 لـ 6 حصص. لمن لديه فكرة ومعه رخصة.</li>
+<li><b>خدمات أخرى:</b> عادي، متتالي، مكثف، VIP، MIX. والمدة حسب وقت فراغ العميل.</li></ul></div>
+<div class="card"><h3>الفروع</h3><ul>
+<li><b>المندرة:</b> دوران المندرة، الجامع جمال عبد الناصر، فوق مطعم الفلاح، الدور الأول</li>
+<li><b>ميامي:</b> شارع إسكندر إبراهيم، أمام أبو فارس السوري</li>
+<li><b>فيكتوريا:</b> أول فيكتوريا من شارع ملك حفني بحري، أمام محلات باتا، عمارة 18، الدور الأول</li>
+<li><b>سيدي جابر:</b> بجوار السوبر جت القديم</li>
+<li><b>سموحة:</b> أمام باب نادي سموحة</li>
+<li><b>الإبراهيمية:</b> بجوار كلية الهندسة</li></ul></div>
+<div class="card"><h3>أوراق الرخصة الخاصة</h3><ul><li>أصل شهادة التخرج للاطلاع</li><li>شهادة باطنة ونظر وفصيلة دم</li><li>4 صور شخصية</li><li>البطاقة الشخصية وصورة منها</li></ul></div>
+<div class="card"><h3>التواصل</h3><p>
+<a href="tel:01222715025">01222715025</a> · <a href="tel:01000766267">01000766267</a> · <a href="tel:01122668336">01122668336</a><br>
+<a href="tel:033587837">03/3587837</a> · <a href="tel:035804005">03/5804005</a><br>info@alkaeddrivingschool.com</p></div>
+<p class="src">المعلومات من الموقع العام للأكاديمية: <a href="https://alkaeddrivingschool.com/">alkaeddrivingschool.com</a>. مفيش أسعار ولا مواعيد عمل منشورة، ومش هنخمّن أي رقم.</p>
+</div></section>
+</main>
+<div id="intro"><canvas id="ic"></canvas><button class="skip" id="skip">تخطي</button>
+<div class="ititle"><div class="t0" id="t0">أكاديمية</div><div class="t1" id="t1">القائد</div><div class="t2" id="t2">لتعليم قيادة السيارات · الإسكندرية</div></div></div>
 </div>
-
-<!-- entrance -->
-<div id="intro">
-  <div class="lens">
-    <svg viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(247,189,169,.25)" stroke-width="1"/>
-      <g class="blade">
-        <path d="M60 20 A40 40 0 0 1 94 40 L60 60 Z" fill="rgba(247,189,169,.82)"/>
-        <path d="M94 40 A40 40 0 0 1 94 80 L60 60 Z" fill="rgba(226,116,92,.78)"/>
-        <path d="M94 80 A40 40 0 0 1 60 100 L60 60 Z" fill="rgba(255,217,168,.72)"/>
-        <path d="M60 100 A40 40 0 0 1 26 80 L60 60 Z" fill="rgba(247,189,169,.66)"/>
-        <path d="M26 80 A40 40 0 0 1 26 40 L60 60 Z" fill="rgba(226,116,92,.7)"/>
-        <path d="M26 40 A40 40 0 0 1 60 20 L60 60 Z" fill="rgba(255,217,168,.78)"/>
-      </g>
-      <circle cx="60" cy="60" r="15" fill="#120a10" stroke="rgba(255,255,255,.25)"/>
-    </svg>
-  </div>
-  <div class="introName"><span>ستوديو</span><span>وعد</span></div>
-  <div class="introSub">سيشن تصوير · سيدي بشر · الإسكندرية</div>
-</div>
-<div class="flash" id="flash"></div>
-
-<div class="shell">
-
-  <div class="banner">
-    <span class="dot"></span>
-    <span><b>نموذج تجريبي</b> من محمد طارق — مش الصفحة الرسمية للاستوديو</span>
-  </div>
-
-  <header>
-    <div class="mark">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="24" cy="24" r="15" fill="none" stroke="#f7bda9" stroke-width="2"/>
-        <circle cx="24" cy="24" r="6" fill="#ffd9a8"/>
-        <path d="M24 9v6M24 33v6M9 24h6M33 24h6" stroke="#e2745c" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-    </div>
-    <div>
-      <h1>ستوديو وعد</h1>
-      <div class="tag">شات بوت وحجز أونلاين — <span class="live"><i></i>نسخة تجريبية</span></div>
-    </div>
-  </header>
-
-  <div class="tabs" id="tabs">
-    <div class="pill" id="pill"></div>
-    <button class="tab on" data-tab="chat">الشات</button>
-    <button class="tab" data-tab="book">الحجز</button>
-    <button class="tab" data-tab="about">عن الاستوديو</button>
-  </div>
-
-  <!-- ============ CHAT ============ -->
-  <section class="panel on" id="panel-chat">
-    <div class="card" style="padding:14px">
-      <div class="chatbox" id="chatbox"></div>
-      <div class="chips" id="chips"></div>
-      <div class="composer">
-        <input id="msgInput" placeholder="اكتبي سؤالك… مثلاً: عايزة أعرف الخدمات" autocomplete="off">
-        <button class="send" id="sendBtn" aria-label="إرسال">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
-        </button>
-      </div>
-    </div>
-    <p class="muted" style="text-align:center; margin:2px 0 6px">
-      الشات ده تجريبي وردوده مكتوبة مقدمًا. النسخة الحقيقية بتتربط بخدمات الاستوديو.
-    </p>
-  </section>
-
-  <!-- ============ BOOK ============ -->
-  <section class="panel" id="panel-book">
-    <div class="steps" id="steps"><i class="on"></i><i></i><i></i><i></i></div>
-
-    <!-- step 1 -->
-    <div class="card" id="step1">
-      <h2 class="secTitle">١. نوع الجلسة <small>أمثلة على أنواع الجلسات</small></h2>
-      <div class="types" id="types">
-        <button class="type" data-type="عيد ميلاد طفل"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M5.5 21v-6.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V21M12 12.5V10M9 10V8.4M12 8.4V6.8M15 10V8.4"/></svg></span><b>عيد ميلاد طفل</b><span>كيك وديكور وتفاصيل</span></button>
-        <button class="type" data-type="مواليد وحمل"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg></span><b>مواليد وحمل</b><span>سيشن هادي في الاستوديو</span></button>
-        <button class="type" data-type="سيشن عائلة"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.5" r="3"/><path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3A4.5 4.5 0 0 1 15 18.5V20"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.2A4 4 0 0 1 21 18.2V20"/></svg></span><b>سيشن عائلة</b><span>الأهل كلهم في صورة</span></button>
-        <button class="type" data-type="بورتريه شخصي"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.4-2h7.2L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.4"/></svg></span><b>بورتريه شخصي</b><span>صور شخصية وإضاءة</span></button>
-        <button class="type" data-type="مناسبة أو حفلة" style="grid-column:1/-1"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3l1.7 4.4L17 9.1l-4.3 1.7L11 15.2 9.3 10.8 5 9.1l4.3-1.7z"/><path d="M18 14l.9 2.2L21 17l-2.1.8L18 20l-.9-2.2L15 17l2.1-.8z"/></svg></span><b>مناسبة أو حفلة</b><span>تغطية حفلة أو مناسبة صغيرة</span></button>
-      </div>
-    </div>
-
-    <!-- step 2 -->
-    <div class="card" id="step2" style="display:none">
-      <h2 class="secTitle">٢. اليوم <small>المواعيد دي أمثلة توضيحية</small></h2>
-      <div class="days" id="days"></div>
-    </div>
-
-    <!-- step 3 -->
-    <div class="card" id="step3" style="display:none">
-      <h2 class="secTitle">٣. الوقت <small>أمثلة — الاستوديو بيأكد الميعاد</small></h2>
-      <div class="slots" id="slots"></div>
-    </div>
-
-    <!-- step 4 -->
-    <div class="card" id="step4" style="display:none">
-      <h2 class="secTitle">٤. بياناتك <small>بيانات تجريبية جاهزة</small></h2>
-      <div class="field"><label>الاسم</label><input id="fName" value="سارة أحمد"></div>
-      <div class="field"><label>رقم الموبايل</label><input id="fPhone" value="01000000000" inputmode="tel"></div>
-      <div class="note" style="margin-top:4px">
-        <b>دي بيانات وهمية.</b> النموذج ده مش بيبعت حاجة لأي حد — الحجز بيظهر جوه الصفحة بس.
-      </div>
-      <button class="btn" id="confirmBtn" style="margin-top:10px">تأكيد الحجز (تجريبي)</button>
-      <button class="btn ghost" id="backBtn4" style="margin-top:8px">رجوع</button>
-    </div>
-
-    <!-- done -->
-    <div class="card confirmCard" id="stepDone" style="display:none">
-      <div class="confetti" id="confetti"></div>
-      <div class="checkWrap">
-        <svg viewBox="0 0 40 40"><path d="M10 21l7 7 14-16"/></svg>
-      </div>
-      <h2 style="margin:0 0 4px; font-size:17px; font-weight:800">تم الحجز (تجريبي)</h2>
-      <p class="muted" style="margin:0">ده شكل التأكيد اللي العميل بيشوفه بعد الحجز.</p>
-      <div class="code" id="codeOut">W-2841</div>
-      <div class="summary" id="summary"></div>
-      <div class="note">
-        <b>محاكاة بس.</b> مفيش أي بيانات اتبعتت ولا اتحفظت. في النسخة الحقيقية الحجز بيوصل للاستوديو،
-        والعميل بياخد تأكيد على الواتساب.
-      </div>
-      <button class="btn ghost" id="againBtn" style="margin-top:12px">جرّب حجز تاني</button>
-    </div>
-
-    <div class="btnRow" id="navRow">
-      <button class="btn ghost" id="backBtn" style="display:none">رجوع</button>
-      <button class="btn" id="nextBtn">التالي</button>
-    </div>
-    <p class="muted" style="text-align:center; margin:8px 0 6px">
-      الحجز هنا تجريبي. مفيش واتساب ولا إيميل بيتبعت من الصفحة.
-    </p>
-  </section>
-
-  <!-- ============ ABOUT ============ -->
-  <section class="panel" id="panel-about">
-    <div class="card">
-      <h2 class="secTitle">بيانات الاستوديو <small>من صفحته العامة</small></h2>
-      <div class="infoRow">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
-        <div><b>سيدي بشر — شارع المسرح</b><span>بجوار صيدلية الميلاد، الإسكندرية</span></div>
-      </div>
-      <div class="infoRow">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h3l2 5-2.2 1.6a13 13 0 0 0 5.6 5.6L16 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 5.2 2 2 0 0 1 6 3z"/></svg></div>
-        <div><b><a class="call" href="tel:01015303077" dir="ltr">01015303077</a></b><span>رقم الاستوديو المنشور للحجز والاستفسار</span></div>
-      </div>
-      <div class="infoRow">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M5.5 21v-6.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V21M12 12.5V10M9 10V8.4M12 8.4V6.8M15 10V8.4"/></svg></div>
-        <div><b>سيشن أطفال وعيد ميلاد</b><span>عيد ميلاد بتفاصيله، ومواليد وعائلة</span></div>
-      </div>
-      <div class="infoRow">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.4 2"/></svg></div>
-        <div><b>مواعيد العمل</b><span>مش منشورة — بتتأكد من الاستوديو</span></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2 class="secTitle">إيه اللي النموذج ده بيضيفه؟</h2>
-      <div class="infoRow"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg></div><div><b>رد فوري ٢٤ ساعة</b><span>بدل ما العميل يستنى رد على الواتساب</span></div></div>
-      <div class="infoRow"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></div><div><b>حجز من غير مكالمات</b><span>نوع الجلسة واليوم والوقت في خطوتين</span></div></div>
-      <div class="infoRow"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/></svg></div><div><b>طلبات مرتبة</b><span>كل حجز بيوصل للاستوديو في مكان واحد</span></div></div>
-    </div>
-
-    <div class="card">
-      <h2 class="secTitle">مصادر المعلومات</h2>
-      <div class="srcList">
-        العنوان والرقم وأنواع الجلسات من صفحة الاستوديو العامة على فيسبوك
-        (waadstudIo — سيدي بشر، شارع المسرح).<br>
-        الأسعار غير منشورة، فالنموذج مش بيذكر أي سعر.<br>
-        صفحة عامة: <a href="https://www.photography1000.com/EG/Alexandria/242337752297200/waadstudIo" target="_blank" rel="noopener">photography1000.com</a>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    نموذج تجريبي من <b>محمد طارق</b> — مش تابع لستوديو وعد رسميًا.<br>
-    الصور والأرقام والأسعار مش جزء من النموذج. البيانات المعروضة تجريبية.
-  </footer>
-</div>
-
-<nav class="tabbar" id="tabbar">
-  <button class="on" data-tab="chat">
-    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    الشات
-  </button>
-  <button data-tab="book">
-    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18" stroke-linecap="round"/></svg>
-    الحجز
-  </button>
-  <button data-tab="about">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg>
-    عن الاستوديو
-  </button>
-</nav>
-
 <script>
-(function(){
-  var params = new URLSearchParams(location.search);
-  var view = params.get('view') || '';
+var $=function(s){return document.querySelector(s)};
+/* intro */
+var introDone=false;function hideIntro(){introDone=true;var i=$('#intro');i.classList.add('hide');setTimeout(function(){i.style.display='none'},800)}
+$('#skip').onclick=hideIntro;
+function fit(c){var r=c.parentNode.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);c.width=r.width*d;c.height=r.height*d;return d}
+function roadScene(g,W,H,t,speed,headlights){
+ var hz=H*.42,vx=W/2;
+ var sky=g.createLinearGradient(0,0,0,hz);sky.addColorStop(0,'#05080f');sky.addColorStop(1,'#1a2a55');g.fillStyle=sky;g.fillRect(0,0,W,hz);
+ g.fillStyle='#fff';for(var i=0;i<40;i++){g.globalAlpha=.3+.4*Math.abs(Math.sin(t*1.3+i));g.fillRect((i*97.3)%W,(i*53.7)%(hz*.8),1.5,1.5)}g.globalAlpha=1;
+ var gl=g.createRadialGradient(vx,hz,0,vx,hz,W*.6);gl.addColorStop(0,'rgba(255,170,60,.45)');gl.addColorStop(1,'rgba(255,170,60,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
+ g.fillStyle='#0a0f1c';g.fillRect(0,hz,W,H-hz);
+ g.fillStyle='#141d33';g.beginPath();g.moveTo(vx-6,hz);g.lineTo(vx+6,hz);g.lineTo(W*1.1,H);g.lineTo(-W*.1,H);g.fill();
+ g.strokeStyle='#ffc233';g.lineWidth=Math.max(2,W/180);
+ var ph=(t*speed)%1;
+ for(var k=0;k<14;k++){var a=(k+ph)/14,b=(k+ph+.45)/14;a=a*a;b=b*b;
+  var y1=hz+(H-hz)*a,y2=hz+(H-hz)*b,w1=1+a*W*.012,w2=1+b*W*.012;
+  g.fillStyle='#ffc233';g.beginPath();g.moveTo(vx-w1,y1);g.lineTo(vx+w1,y1);g.lineTo(vx+w2,y2);g.lineTo(vx-w2,y2);g.fill()}
+ g.strokeStyle='#ffffff55';g.lineWidth=2;[-1,1].forEach(function(sd){g.beginPath();g.moveTo(vx+sd*8,hz);g.lineTo(vx+sd*W*.62,H);g.stroke()});
+ for(var j=0;j<10;j++){var q=((j/10)+t*speed*.6)%1,qq=q*q,x=vx+(j%2?1:-1)*(W*.08+qq*W*.75),y=hz+(H-hz)*qq*.9-qq*H*.12,h=H*.07*qq+4;
+  g.fillStyle='#4a5a8a';g.fillRect(x-1.5*qq-1,y-h,3*qq+2,h);g.fillStyle='#ffd27a';g.beginPath();g.arc(x,y-h,2+qq*7,0,7);g.fill()}
+ if(headlights){var o=headlights;[-1,1].forEach(function(sd){var cx=vx+sd*W*.2,cy=H*.9;
+  var bm=g.createRadialGradient(cx,cy,0,cx,cy,W*.5*o);bm.addColorStop(0,'rgba(255,245,200,'+.85*o+')');bm.addColorStop(1,'rgba(255,245,200,0)');g.fillStyle=bm;g.fillRect(0,0,W,H)})}}
+function gauge(g,cx,cy,R,p){g.save();g.lineCap='round';
+ g.strokeStyle='#ffffff22';g.lineWidth=R*.08;g.beginPath();g.arc(cx,cy,R,Math.PI*.8,Math.PI*2.2);g.stroke();
+ var a0=Math.PI*.8,a1=a0+Math.PI*1.4*p;
+ var gr=g.createLinearGradient(cx-R,cy,cx+R,cy);gr.addColorStop(0,'#35d07f');gr.addColorStop(.6,'#ffc233');gr.addColorStop(1,'#ff4d4d');
+ g.strokeStyle=gr;g.beginPath();g.arc(cx,cy,R,a0,a1);g.stroke();
+ g.strokeStyle='#ffffff88';g.lineWidth=2;for(var i=0;i<=14;i++){var a=a0+Math.PI*1.4*i/14;g.beginPath();g.moveTo(cx+Math.cos(a)*R*.82,cy+Math.sin(a)*R*.82);g.lineTo(cx+Math.cos(a)*R*(i%2?.88:.78),cy+Math.sin(a)*R*(i%2?.88:.78));g.stroke()}
+ g.strokeStyle='#ff4d4d';g.lineWidth=R*.04;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a1)*R*.78,cy+Math.sin(a1)*R*.78);g.stroke();
+ g.fillStyle='#ffc233';g.beginPath();g.arc(cx,cy,R*.07,0,7);g.fill();
+ g.fillStyle='#fff';g.font='bold '+R*.3+'px sans-serif';g.textAlign='center';g.fillText(Math.round(p*180),cx,cy+R*.62);g.fillStyle='#9aa8c4';g.font=R*.12+'px sans-serif';g.fillText('km/h',cx,cy+R*.82);g.restore()}
+(function(){var c=$('#ic'),g=c.getContext('2d'),d=fit(c),t0=null,fired={};
+ function fr(ts){if(introDone)return;if(!t0)t0=ts;var t=(ts-t0)/1000,W=c.width,H=c.height;
+  var sp=t<3?.25+Math.pow(t/3,2)*2.2:2.5;
+  g.clearRect(0,0,W,H);roadScene(g,W,H,t,sp,Math.min(1,t/1.2));
+  var gp=t<.4?0:t<2.4?Math.min(1,(t-.4)/2):1;if(t>=2.4&&t<3.3)gp=1-(t-2.4)/.9*.15;
+  var ga=t<2.3?1:Math.max(0,1-(t-2.3)/.3);
+  g.globalAlpha=ga;gauge(g,W/2,H*.3,W*.26,gp);g.globalAlpha=1;
+  if(t>2.4&&t<2.75){g.fillStyle='rgba(255,255,255,'+(1-Math.abs(t-2.55)/.2)*.85+')';g.fillRect(0,0,W,H)}
+  if(t>2.65&&!fired.a){fired.a=1;setTimeout(function(){$('#t0').classList.add('show')},100);setTimeout(function(){$('#t1').classList.add('show')},350);setTimeout(function(){$('#t2').classList.add('show')},1100)}
+  if(t>5.3){hideIntro();return}
+  requestAnimationFrame(fr)}
+ requestAnimationFrame(fr)})();
+/* background */
+(function(){var c=$('#bgc'),g=c.getContext('2d'),t0=null;
+ function rs(){fit(c)}rs();window.addEventListener('resize',rs);
+ function fr(ts){if(!t0)t0=ts;var t=(ts-t0)/1000,W=c.width,H=c.height;g.clearRect(0,0,W,H);
+  roadScene(g,W,H,t,.18,0);
+  g.fillStyle='rgba(11,18,32,.74)';g.fillRect(0,0,W,H);
+  var cx=W*.5,cy=H*.42;for(var i=0;i<4;i++){var ph=(t*.25+i/4)%1;g.fillStyle='rgba(255,245,200,'+(1-ph)*.5+')';g.beginPath();g.arc(W*.5+(i%2?1:-1)*(ph*W*.5),cy+ph*H*.5,2+ph*6,0,7);g.fill()}
+  requestAnimationFrame(fr)}
+ requestAnimationFrame(fr)})();
 
-  /* ---------- intro ---------- */
-  var intro = document.getElementById('intro');
-  function endIntro(){
-    intro.classList.add('done');
-    var f = document.getElementById('flash');
-    f.classList.add('go');
-  }
-  if (params.get('nointro') === '1'){ intro.style.display='none'; }
-  else { setTimeout(endIntro, 2100); }
+/* tabs */
+var tabs=document.querySelectorAll('.tab');
+function go(i){tabs.forEach(function(t,k){t.classList.toggle('on',k==i)});
+ document.querySelectorAll('.pane').forEach(function(p,k){p.classList.toggle('on',k==i)});
+ $('#pill').style.transform='translateX('+(-100*i)+'%)'}
+tabs.forEach(function(t){t.onclick=function(){go(+t.dataset.t)}});
+/* data */
+var COURSES=[
+ {k:'مبتدئين',d:'من 8 لـ 12 حصة حسب أدائك. لو معندكش فكرة ولا رخصة'},
+ {k:'تكميلي',d:'من 6 لـ 10 حصص. لو عندك فكرة ومعندكش رخصة'},
+ {k:'ممارسة',d:'من 3 لـ 6 حصص. لو عندك فكرة ومعاك رخصة'},
+ {k:'خدمة أخرى',d:'عادي، متتالي، مكثف، VIP أو MIX'}];
+var BR=['المندرة','ميامي','فيكتوريا','سيدي جابر','سموحة','الإبراهيمية'];
+var ADDR={'المندرة':'دوران المندرة، الجامع جمال عبد الناصر، فوق مطعم الفلاح، الدور الأول','ميامي':'شارع إسكندر إبراهيم، أمام أبو فارس السوري','فيكتوريا':'أول فيكتوريا من شارع ملك حفني بحري، أمام محلات باتا، عمارة 18، الدور الأول','سيدي جابر':'بجوار السوبر جت القديم','سموحة':'أمام باب نادي سموحة','الإبراهيمية':'بجوار كلية الهندسة'};
+var SLOTS=['9:00 ص','11:00 ص','1:00 م','3:00 م','5:00 م','7:00 م'];
+/* chat */
+var msgs=$('#msgs'),chips=$('#chips');
+function add(t,c){var d=document.createElement('div');d.className='m '+c;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function bot(t,after){var ty=document.createElement('div');ty.className='m bot typing';ty.innerHTML='<i></i><i></i><i></i>';msgs.appendChild(ty);msgs.scrollTop=msgs.scrollHeight;
+ setTimeout(function(){ty.remove();add(t,'bot');if(after)after()},700+Math.min(t.length*5,700))}
+var CH=['الكورسات','الفروع','أوراق الرخصة','الأسعار','مواعيد العمل','أوتوماتيك ولا مانيوال؟','عايز أحجز'];
+CH.forEach(function(c){var b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=function(){ask(c)};chips.appendChild(b)});
+var R=[
+ [/حجز|احجز|أحجز|موعد|سجل|اشترك|اشتراك/,'تمام، الحجز بياخد دقيقة. اختار الكورس والفرع واليوم والميعاد من تبويب «الحجز». في النموذج ده التأكيد بيظهر جوه الصفحة بس.',1],
+ [/سعر|اسعار|أسعار|بكام|كام|تكلف|فلوس|تمن|ثمن/,'مفيش أسعار منشورة على موقع الأكاديمية، ومش هحطلك رقم من عندي. الأفضل تتصل بالفرع وتسأل عن سعر الكورس اللي يناسبك: 01222715025 أو 01000766267.'],
+ [/مواعيد العمل|ساعات|بتفتح|بتقفل|فاتح|مفتوح|امتى|إمتى/,'مواعيد العمل مش منشورة على الموقع. اتصل بالفرع الأقرب وهيقولك المواعيد: 01222715025 أو 01000766267.'],
+ [/اوتوماتيك|أوتوماتيك|مانيوال|عادي|عادية|ناقل/,'التدريب بيتم على سيارات مانيوال عادية وحديثة، وكمان سيارات أوتوماتيك. وتقدر تحدد اللي يناسبك وقت الحجز مع الفرع.'],
+ [/مبتدئ|مبتدي|اول مرة|أول مرة|معنديش فكرة|اتعلم/,'كورس المبتدئين: من 8 لـ 12 حصة حسب أدائك. مناسب لو معندكش فكرة عن القيادة ولا رخصة.'],
+ [/تكميلي|عندي فكرة/,'الكورس التكميلي: من 6 لـ 10 حصص. لو عندك فكرة سابقة عن القيادة ومعندكش رخصة.'],
+ [/ممارسة|معايا رخصة|معايا رخصه|عندي رخصة/,'كورس الممارسة: من 3 لـ 6 حصص حسب خلفيتك. لو عندك فكرة ومعاك رخصة وعايز تتمرن أكتر.'],
+ [/vip|VIP|مكثف|متتالي|mix|MIX|خدمات/,'فيه كورسات تانية: عادي، متتالي، مكثف، VIP، وMIX. ومدة الكورس بتتوقف على وقت فراغك.'],
+ [/كورس|كورسات|دورة|دورات|حصص|حصة/,'الكورسات:\n• مبتدئين: من 8 لـ 12 حصة\n• تكميلي: من 6 لـ 10 حصص\n• ممارسة: من 3 لـ 6 حصص\n• خدمات أخرى: عادي، متتالي، مكثف، VIP، MIX\nقولي وضعك وأرشحلك الأنسب.'],
+ [/ورق|اوراق|أوراق|مستند|رخصة خاصة|استخراج|شهادة/,'أوراق استخراج رخصة خاصة:\n• أصل شهادة التخرج للاطلاع\n• شهادة باطنة ونظر وفصيلة دم\n• 4 صور شخصية\n• البطاقة الشخصية وصورة منها'],
+ [/مندرة|المندرة/,'فرع المندرة: دوران المندرة، الجامع جمال عبد الناصر، فوق مطعم الفلاح، الدور الأول.'],
+ [/ميامي/,'فرع ميامي: شارع إسكندر إبراهيم، أمام أبو فارس السوري.'],
+ [/فيكتوريا/,'فرع فيكتوريا: أول فيكتوريا من شارع ملك حفني بحري، أمام محلات باتا، عمارة 18، الدور الأول.'],
+ [/جابر/,'فرع سيدي جابر: بجوار السوبر جت القديم.'],
+ [/سموحة|سموحه/,'فرع سموحة: أمام باب نادي سموحة.'],
+ [/ابراهيم|إبراهيم|الابراهيمية|الإبراهيمية|ابراهميه/,'فرع الإبراهيمية: بجوار كلية الهندسة.'],
+ [/فرع|فروع|عنوان|مكان|فين|اماكن|أماكن/,'الفروع في الإسكندرية: المندرة، ميامي، فيكتوريا، سيدي جابر، سموحة، الإبراهيمية. قولي أنهي فرع وأديك العنوان بالتفصيل.'],
+ [/تليفون|رقم|اتصل|واتس|تواصل|ايميل|إيميل/,'أرقام الأكاديمية:\n01222715025\n01000766267\n01122668336\nأرضي: 03/3587837 و03/5804005\nإيميل: info@alkaeddrivingschool.com'],
+ [/مدرب|مدربة|بنات|سيدات|ست/,'الأكاديمية فيها مدربين ومدربات على مستوى احترافي حسب ما هو منشور على الموقع. للتفاصيل اتصل بالفرع.'],
+ [/اختبار|امتحان|رخصة/,'الأكاديمية بتأهلك نظرياً وعملياً لاختبارات الحصول على الرخصة بأنواعها، الخاصة والمهنية.'],
+ [/اهلا|أهلا|مرحبا|سلام|هاي|صباح|مساء|ازيك/,'أهلاً بحضرتك في أكاديمية القائد أقدر أساعدك في الكورسات والفروع والأوراق والحجز.']
+];
+function ask(q){add(q,'me');var a=null,g=0;
+ for(var i=0;i<R.length;i++){if(R[i][0].test(q)){a=R[i][1];g=R[i][2];break}}
+ if(!a)a='معنديش إجابة مؤكدة على ده. جرب تسأل عن الكورسات أو الفروع أو الأوراق، أو اتصل بالفرع: 01222715025.';
+ bot(a,function(){if(g){setTimeout(function(){go(1)},500)}})}
+function sendIt(){var v=$('#in').value.trim();if(!v)return;$('#in').value='';ask(v)}
+$('#sb').onclick=sendIt;$('#in').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();sendIt()}};
+setTimeout(function(){bot('أهلاً بحضرتك في أكاديمية القائد لتعليم القيادة\nاسألني عن الكورسات أو الفروع أو الأوراق المطلوبة، أو احجز حصتك من تبويب «الحجز».')},5600);
+/* booking */
+var S={};var bk=$('#bk');var step=0;
+function days(){var o=[],n=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],m=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+ for(var i=1;i<=7;i++){var d=new Date();d.setDate(d.getDate()+i);o.push(n[d.getDay()]+' '+d.getDate()+' '+m[d.getMonth()])}return o}
+function bar(n){var h='<div class="steps">';for(var i=0;i<4;i++)h+='<i class="'+(i<=n?'on':'')+'"></i>';return h+'</div>'}
+function rb(){return step>0?'<button class="back" id="bb">→ رجوع</button>':''}
+function render(){var h='',i;bk.scrollTop=0;
+ if(step==0){h=bar(0)+'<h2>اختار الكورس</h2><p class="sub">الخطوة 1 من 4</p>';
+  COURSES.forEach(function(c,i){h+='<button class="opt '+(S.c==c.k?'sel':'')+'" data-i="'+i+'"><b>كورس '+c.k+'</b><span>'+c.d+'</span></button>'})}
+ if(step==1){h=rb()+bar(1)+'<h2>اختار الفرع</h2><p class="sub">الخطوة 2 من 4</p><div class="grid">';
+  BR.forEach(function(b,i){h+='<button class="opt '+(S.b==b?'sel':'')+'" data-i="'+i+'"><b>'+b+'</b></button>'});h+='</div>'}
+ if(step==2){h=rb()+bar(2)+'<h2>اليوم والميعاد</h2><p class="sub">الخطوة 3 من 4 · المواعيد دي للتجربة بس، مش مواعيد الأكاديمية الفعلية</p><div class="grid">';
+  days().forEach(function(d,i){h+='<button class="opt '+(S.d==d?'sel':'')+'" data-i="'+i+'"><b>'+d+'</b></button>'});
+  h+='</div>';if(S.d){h+='<p class="sub" style="margin-top:14px">الميعاد</p><div class="grid">';SLOTS.forEach(function(s,i){h+='<button class="opt sl '+(S.t==s?'sel':'')+'" data-i="'+i+'"><b>'+s+'</b></button>'});h+='</div>'}
+  h+='<button class="go" id="nx" style="margin-top:16px" '+(S.d&&S.t?'':'disabled')+'>التالي</button>'}
+ if(step==3){h=rb()+bar(3)+'<h2>بياناتك</h2><p class="sub">الخطوة 4 من 4 · اكتب أي اسم ورقم تجريبي. مفيش حاجة بتتبعت أو بتتحفظ</p>'+
+  '<label class="field"><span>الاسم</span><input id="fn" value="'+(S.n||'')+'" placeholder="مثال: أحمد"></label>'+
+  '<label class="field"><span>رقم الموبايل</span><input id="fp" type="tel" inputmode="numeric" value="'+(S.p||'')+'" placeholder="01XXXXXXXXX"></label><div class="err" id="er"></div><button class="go" id="cf">تأكيد الحجز (تجريبي)</button>'}
+ if(step==4){h='<div class="done"><svg class="ck" viewBox="0 0 88 88"><circle cx="44" cy="44" r="40"/><path d="M26 45l12 12 24-26"/></svg><h2>تم الحجز (تجريبي)</h2><p class="sub">كده الحجز هيظهر للعميل في النسخة الفعلية</p>'+
+  '<div class="sum"><div><em>رقم الحجز</em><b>Q-4827</b></div><div><em>الكورس</em><b>'+S.c+'</b></div><div><em>الفرع</em><b>'+S.b+'</b></div><div><em>الميعاد</em><b>'+S.d+' · '+S.t+'</b></div><div><em>الاسم</em><b>'+S.n+'</b></div></div>'+
+  '<div class="note">ده عرض تجريبي: مفيش رسالة اتبعتت ولا بيانات اتحفظت لأي حد. للحجز الفعلي اتصل بالأكاديمية: 01222715025 أو 01000766267</div><button class="go" id="again">جرّب حجز تاني</button></div>'}
+ bk.innerHTML=h;
+ var b=$('#bb');if(b)b.onclick=function(){step--;render()};
+ bk.querySelectorAll('.opt').forEach(function(o){o.onclick=function(){var i=+o.dataset.i;
+  if(step==0){S.c=COURSES[i].k;step=1;render()}
+  else if(step==1){S.b=BR[i];step=2;render()}
+  else if(step==2){if(o.classList.contains('sl')){S.t=SLOTS[i]}else{S.d=days()[i];S.t=null}var y=bk.scrollTop;render();bk.scrollTop=y;if(!o.classList.contains('sl'))bk.scrollTo({top:bk.scrollHeight,behavior:'smooth'})}}});
+ var nx=$('#nx');if(nx)nx.onclick=function(){step=3;render()};
+ var cf=$('#cf');if(cf)cf.onclick=function(){var n=$('#fn').value.trim(),p=$('#fp').value.trim();S.n=n;S.p=p;
+  if(n.length<2){$('#er').textContent='اكتب الاسم';return}
+  if(!/^01[0125][0-9]{8}$/.test(p.replace(/\s/g,''))){$('#er').textContent='اكتب رقم موبايل مصري صحيح من 11 رقم';return}
+  step=4;render();confetti()};
+ var ag=$('#again');if(ag)ag.onclick=function(){S={};step=0;render()}}
+function confetti(){var c=['#ffc233','#ff9d1c','#35d07f','#4d8cff','#fff'];for(var i=0;i<40;i++){var e=document.createElement('i');e.className='conf';e.style.right=Math.random()*100+'%';e.style.background=c[i%5];e.style.animationDelay=Math.random()*.6+'s';$('#app').appendChild(e);setTimeout(function(x){x.remove()},3400,e)}}
+render();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أكاديمية القائد لتعليم القيادة | نموذج تجريبي</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b1220;--card:#131c2f;--card2:#1a2540;--gold:#ffc233;--gold2:#ff9d1c;--tx:#f2f5fb;--mut:#9aa8c4;--ok:#35d07f}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:520px;margin:0 auto;background:var(--bg);overflow:hidden}
+.bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;animation:fl 14s ease-in-out infinite alternate}
+.b1{width:260px;height:260px;background:#ff9d1c;top:-80px;right:-60px}
+.b2{width:300px;height:300px;background:#2b5cff;bottom:-100px;left:-100px;animation-delay:-5s}
+@keyframes fl{to{transform:translate(40px,50px) scale(1.15)}}
+.banner{position:relative;z-index:5;background:var(--gold);color:#201500;font-size:12px;font-weight:700;text-align:center;padding:7px 10px;line-height:1.4}
+header{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-items:center;flex:none}
+.logo svg{width:26px;height:26px;animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+header h1{font-size:16px;line-height:1.2}
+header small{color:var(--mut);font-size:11px}
+.tabs{position:relative;z-index:2;display:flex;margin:0 14px 8px;background:var(--card);border-radius:14px;padding:4px}
+.pill{position:absolute;top:4px;bottom:4px;width:calc((100% - 8px)/3);background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:11px;transition:transform .35s cubic-bezier(.5,1.4,.5,1);right:4px}
+.tab{flex:1;position:relative;z-index:1;background:none;padding:10px 4px;font-size:14px;font-weight:700;color:var(--mut);transition:color .3s}
+.tab.on{color:#201500}
+main{position:relative;z-index:2;flex:1;min-height:0;overflow:hidden}
+.pane{position:absolute;inset:0;display:none;flex-direction:column;animation:in .4s ease}
+.pane.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+/* chat */
+#msgs{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:84%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.6;animation:pop .3s ease;white-space:pre-line;word-wrap:break-word}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(8px)}}
+.m.bot{background:var(--card2);border-top-right-radius:4px;align-self:flex-start}
+.m.me{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#201500;border-top-left-radius:4px;align-self:flex-end;font-weight:600}
+.typing{display:flex;gap:4px;padding:12px 14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{transform:translateY(-5px);background:var(--gold)}}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:6px 14px;scrollbar-width:none;flex:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:var(--card);border:1px solid #2a3a60;border-radius:20px;padding:8px 13px;font-size:13px;color:var(--gold);white-space:nowrap}
+.chip:active{transform:scale(.95)}
+.send{display:flex;gap:8px;padding:8px 14px calc(10px + env(safe-area-inset-bottom));flex:none}
+.send input{flex:1;min-width:0;background:var(--card);border:1px solid #2a3a60;border-radius:22px;padding:11px 15px;color:var(--tx);font:inherit;font-size:15px;outline:none}
+.send input:focus{border-color:var(--gold)}
+.send button{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-items:center;flex:none}
+.send svg{width:20px;height:20px;transform:scaleX(-1)}
+/* booking */
+.scroll{flex:1;overflow-y:auto;padding:6px 14px 20px}
+.steps{display:flex;gap:6px;margin:4px 0 12px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--card2);transition:background .4s}
+.steps i.on{background:var(--gold)}
+h2{font-size:18px;margin-bottom:4px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:12px}
+.opt{display:block;width:100%;text-align:right;background:var(--card);border:1px solid #2a3a60;border-radius:14px;padding:13px 14px;margin-bottom:9px;transition:.2s}
+.opt:active{transform:scale(.98)}
+.opt.sel{border-color:var(--gold);background:var(--card2)}
+.opt b{display:block;font-size:15px}
+.opt span{color:var(--mut);font-size:12.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid .opt{margin:0;text-align:center}
+.back{background:none;color:var(--mut);font-size:13px;padding:8px 0}
+.field{display:block;margin-bottom:11px}
+.field span{display:block;font-size:13px;color:var(--mut);margin-bottom:5px}
+.field input{width:100%;background:var(--card);border:1px solid #2a3a60;border-radius:12px;padding:12px;color:var(--tx);font:inherit;font-size:15px;outline:none}
+.field input:focus{border-color:var(--gold)}
+.go{width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#201500;font-weight:800;font-size:16px;margin-top:6px}
+.go:disabled{opacity:.4}
+.err{color:#ff7a7a;font-size:12.5px;min-height:18px;margin-bottom:4px}
+/* done */
+.done{text-align:center;padding-top:8px}
+.ck{width:88px;height:88px;margin:6px auto 10px}
+.ck circle{stroke:var(--ok);stroke-width:4;fill:none;stroke-dasharray:252;stroke-dashoffset:252;animation:dr .7s ease forwards}
+.ck path{stroke:var(--ok);stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:dr .5s .6s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.sum{background:var(--card);border-radius:16px;padding:6px 14px;margin:12px 0;text-align:right}
+.sum div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #223055;font-size:14px}
+.sum div:last-child{border:0}
+.sum em{font-style:normal;color:var(--mut)}
+.note{background:#2a2410;border:1px solid #5b4a14;color:#ffdf8a;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6}
+.conf{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:fall 2.4s ease-in forwards;z-index:9}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+/* about */
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:11px}
+.card h3{font-size:15px;color:var(--gold);margin-bottom:8px}
+.card p,.card li{font-size:14px;line-height:1.8;color:#dde4f3}
+.card ul{list-style:none}
+.card li{padding:5px 0;border-bottom:1px solid #223055}
+.card li:last-child{border:0}
+.card a{color:var(--gold);text-decoration:none;font-weight:700}
+.src{color:var(--mut);font-size:11.5px;line-height:1.7;padding:4px 2px 12px}
+.src a{color:var(--mut)}
+/* intro */
+#intro{position:absolute;inset:0;z-index:20;background:#05080f;transition:opacity .7s,visibility .7s}
+#intro.hide{opacity:0;visibility:hidden}
+#ic,#bgc{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bgc{opacity:.55}
+.ititle{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none;padding:0 16px}
+.t0{font-size:20px;letter-spacing:6px;color:#fff;opacity:0;transform:translateY(20px);transition:all .8s}
+.t1{font-size:58px;font-weight:900;line-height:1.3;opacity:0;transform:scale(1.5);filter:blur(14px);transition:all 1s cubic-bezier(.2,.8,.2,1);background:linear-gradient(90deg,#ffc233,#ff9d1c,#ffe08a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.t2{font-size:14px;color:#c4cee6;margin-top:8px;opacity:0;transition:opacity 1s}
+.show{opacity:1!important;transform:none!important;filter:none!important}
+.skip{position:absolute;top:60px;left:14px;z-index:3;background:#1a2540cc;padding:6px 12px;border-radius:14px;font-size:12px;color:#c4cee6}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="bg"><canvas id="bgc"></canvas></div>
+<div class="banner">نموذج تجريبي من محمد طارق، مش الصفحة الرسمية للأكاديمية</div>
+<header>
+<div class="logo"><svg viewBox="0 0 64 64" fill="none" stroke="#201500" stroke-width="5" stroke-linecap="round"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="6" fill="#201500"/><path d="M6 32h20M38 32h20M32 38v20"/></svg></div>
+<div><h1>أكاديمية القائد</h1><small>لتعليم قيادة السيارات · الإسكندرية</small></div>
+</header>
+<div class="tabs"><div class="pill" id="pill"></div>
+<button class="tab on" data-t="0">الشات</button><button class="tab" data-t="1">الحجز</button><button class="tab" data-t="2">عن الأكاديمية</button></div>
+<main>
+<section class="pane on" id="p0">
+<div id="msgs"></div>
+<div class="chips" id="chips"></div>
+<div class="send" id="sf"><input id="in" placeholder="اكتب سؤالك هنا..." autocomplete="off"><button id="sb" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="#201500"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></div>
+</section>
+<section class="pane" id="p1"><div class="scroll" id="bk"></div></section>
+<section class="pane" id="p2"><div class="scroll">
+<div class="card"><h3>عن الأكاديمية</h3><p>تعليم وتدريب على قيادة السيارات وقواعد السلامة المرورية، على سيارات مانيوال عادية وحديثة وأوتوماتيك، بمدربين ومدربات. وتأهيل نظري وعملي لاختبارات الرخصة الخاصة والمهنية.</p></div>
+<div class="card"><h3>الكورسات</h3><ul>
+<li><b>كورس مبتدئين:</b> من 8 لـ 12 حصة حسب الأداء. لمن ليس لديه فكرة ولا رخصة.</li>
+<li><b>كورس تكميلي:</b> من 6 لـ 10 حصص. لمن لديه فكرة سابقة ولا رخصة.</li>
+<li><b>كورس ممارسة:</b> من 3 لـ 6 حصص. لمن لديه فكرة ومعه رخصة.</li>
+<li><b>خدمات أخرى:</b> عادي، متتالي، مكثف، VIP، MIX. والمدة حسب وقت فراغ العميل.</li></ul></div>
+<div class="card"><h3>الفروع</h3><ul>
+<li><b>المندرة:</b> دوران المندرة، الجامع جمال عبد الناصر، فوق مطعم الفلاح، الدور الأول</li>
+<li><b>ميامي:</b> شارع إسكندر إبراهيم، أمام أبو فارس السوري</li>
+<li><b>فيكتوريا:</b> أول فيكتوريا من شارع ملك حفني بحري، أمام محلات باتا، عمارة 18، الدور الأول</li>
+<li><b>سيدي جابر:</b> بجوار السوبر جت القديم</li>
+<li><b>سموحة:</b> أمام باب نادي سموحة</li>
+<li><b>الإبراهيمية:</b> بجوار كلية الهندسة</li></ul></div>
+<div class="card"><h3>أوراق الرخصة الخاصة</h3><ul><li>أصل شهادة التخرج للاطلاع</li><li>شهادة باطنة ونظر وفصيلة دم</li><li>4 صور شخصية</li><li>البطاقة الشخصية وصورة منها</li></ul></div>
+<div class="card"><h3>التواصل</h3><p>
+<a href="tel:01222715025">01222715025</a> · <a href="tel:01000766267">01000766267</a> · <a href="tel:01122668336">01122668336</a><br>
+<a href="tel:033587837">03/3587837</a> · <a href="tel:035804005">03/5804005</a><br>info@alkaeddrivingschool.com</p></div>
+<p class="src">المعلومات من الموقع العام للأكاديمية: <a href="https://alkaeddrivingschool.com/">alkaeddrivingschool.com</a>. مفيش أسعار ولا مواعيد عمل منشورة، ومش هنخمّن أي رقم.</p>
+</div></section>
+</main>
+<div id="intro"><canvas id="ic"></canvas><button class="skip" id="skip">تخطي</button>
+<div class="ititle"><div class="t0" id="t0">أكاديمية</div><div class="t1" id="t1">القائد</div><div class="t2" id="t2">لتعليم قيادة السيارات · الإسكندرية</div></div></div>
+</div>
+<script>
+var $=function(s){return document.querySelector(s)};
+/* intro */
+var introDone=false;function hideIntro(){introDone=true;var i=$('#intro');i.classList.add('hide');setTimeout(function(){i.style.display='none'},800)}
+$('#skip').onclick=hideIntro;
+function fit(c){var r=c.parentNode.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);c.width=r.width*d;c.height=r.height*d;return d}
+function roadScene(g,W,H,t,speed,headlights){
+ var hz=H*.42,vx=W/2;
+ var sky=g.createLinearGradient(0,0,0,hz);sky.addColorStop(0,'#05080f');sky.addColorStop(1,'#1a2a55');g.fillStyle=sky;g.fillRect(0,0,W,hz);
+ g.fillStyle='#fff';for(var i=0;i<40;i++){g.globalAlpha=.3+.4*Math.abs(Math.sin(t*1.3+i));g.fillRect((i*97.3)%W,(i*53.7)%(hz*.8),1.5,1.5)}g.globalAlpha=1;
+ var gl=g.createRadialGradient(vx,hz,0,vx,hz,W*.6);gl.addColorStop(0,'rgba(255,170,60,.45)');gl.addColorStop(1,'rgba(255,170,60,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
+ g.fillStyle='#0a0f1c';g.fillRect(0,hz,W,H-hz);
+ g.fillStyle='#141d33';g.beginPath();g.moveTo(vx-6,hz);g.lineTo(vx+6,hz);g.lineTo(W*1.1,H);g.lineTo(-W*.1,H);g.fill();
+ g.strokeStyle='#ffc233';g.lineWidth=Math.max(2,W/180);
+ var ph=(t*speed)%1;
+ for(var k=0;k<14;k++){var a=(k+ph)/14,b=(k+ph+.45)/14;a=a*a;b=b*b;
+  var y1=hz+(H-hz)*a,y2=hz+(H-hz)*b,w1=1+a*W*.012,w2=1+b*W*.012;
+  g.fillStyle='#ffc233';g.beginPath();g.moveTo(vx-w1,y1);g.lineTo(vx+w1,y1);g.lineTo(vx+w2,y2);g.lineTo(vx-w2,y2);g.fill()}
+ g.strokeStyle='#ffffff55';g.lineWidth=2;[-1,1].forEach(function(sd){g.beginPath();g.moveTo(vx+sd*8,hz);g.lineTo(vx+sd*W*.62,H);g.stroke()});
+ for(var j=0;j<10;j++){var q=((j/10)+t*speed*.6)%1,qq=q*q,x=vx+(j%2?1:-1)*(W*.08+qq*W*.75),y=hz+(H-hz)*qq*.9-qq*H*.12,h=H*.07*qq+4;
+  g.fillStyle='#4a5a8a';g.fillRect(x-1.5*qq-1,y-h,3*qq+2,h);g.fillStyle='#ffd27a';g.beginPath();g.arc(x,y-h,2+qq*7,0,7);g.fill()}
+ if(headlights){var o=headlights;[-1,1].forEach(function(sd){var cx=vx+sd*W*.2,cy=H*.9;
+  var bm=g.createRadialGradient(cx,cy,0,cx,cy,W*.5*o);bm.addColorStop(0,'rgba(255,245,200,'+.85*o+')');bm.addColorStop(1,'rgba(255,245,200,0)');g.fillStyle=bm;g.fillRect(0,0,W,H)})}}
+function gauge(g,cx,cy,R,p){g.save();g.lineCap='round';
+ g.strokeStyle='#ffffff22';g.lineWidth=R*.08;g.beginPath();g.arc(cx,cy,R,Math.PI*.8,Math.PI*2.2);g.stroke();
+ var a0=Math.PI*.8,a1=a0+Math.PI*1.4*p;
+ var gr=g.createLinearGradient(cx-R,cy,cx+R,cy);gr.addColorStop(0,'#35d07f');gr.addColorStop(.6,'#ffc233');gr.addColorStop(1,'#ff4d4d');
+ g.strokeStyle=gr;g.beginPath();g.arc(cx,cy,R,a0,a1);g.stroke();
+ g.strokeStyle='#ffffff88';g.lineWidth=2;for(var i=0;i<=14;i++){var a=a0+Math.PI*1.4*i/14;g.beginPath();g.moveTo(cx+Math.cos(a)*R*.82,cy+Math.sin(a)*R*.82);g.lineTo(cx+Math.cos(a)*R*(i%2?.88:.78),cy+Math.sin(a)*R*(i%2?.88:.78));g.stroke()}
+ g.strokeStyle='#ff4d4d';g.lineWidth=R*.04;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a1)*R*.78,cy+Math.sin(a1)*R*.78);g.stroke();
+ g.fillStyle='#ffc233';g.beginPath();g.arc(cx,cy,R*.07,0,7);g.fill();
+ g.fillStyle='#fff';g.font='bold '+R*.3+'px sans-serif';g.textAlign='center';g.fillText(Math.round(p*180),cx,cy+R*.62);g.fillStyle='#9aa8c4';g.font=R*.12+'px sans-serif';g.fillText('km/h',cx,cy+R*.82);g.restore()}
+(function(){var c=$('#ic'),g=c.getContext('2d'),d=fit(c),t0=null,fired={};
+ function fr(ts){if(introDone)return;if(!t0)t0=ts;var t=(ts-t0)/1000,W=c.width,H=c.height;
+  var sp=t<3?.25+Math.pow(t/3,2)*2.2:2.5;
+  g.clearRect(0,0,W,H);roadScene(g,W,H,t,sp,Math.min(1,t/1.2));
+  var gp=t<.4?0:t<2.4?Math.min(1,(t-.4)/2):1;if(t>=2.4&&t<3.3)gp=1-(t-2.4)/.9*.15;
+  var ga=t<2.3?1:Math.max(0,1-(t-2.3)/.3);
+  g.globalAlpha=ga;gauge(g,W/2,H*.3,W*.26,gp);g.globalAlpha=1;
+  if(t>2.4&&t<2.75){g.fillStyle='rgba(255,255,255,'+(1-Math.abs(t-2.55)/.2)*.85+')';g.fillRect(0,0,W,H)}
+  if(t>2.65&&!fired.a){fired.a=1;setTimeout(function(){$('#t0').classList.add('show')},100);setTimeout(function(){$('#t1').classList.add('show')},350);setTimeout(function(){$('#t2').classList.add('show')},1100)}
+  if(t>5.3){hideIntro();return}
+  requestAnimationFrame(fr)}
+ requestAnimationFrame(fr)})();
+/* background */
+(function(){var c=$('#bgc'),g=c.getContext('2d'),t0=null;
+ function rs(){fit(c)}rs();window.addEventListener('resize',rs);
+ function fr(ts){if(!t0)t0=ts;var t=(ts-t0)/1000,W=c.width,H=c.height;g.clearRect(0,0,W,H);
+  roadScene(g,W,H,t,.18,0);
+  g.fillStyle='rgba(11,18,32,.74)';g.fillRect(0,0,W,H);
+  var cx=W*.5,cy=H*.42;for(var i=0;i<4;i++){var ph=(t*.25+i/4)%1;g.fillStyle='rgba(255,245,200,'+(1-ph)*.5+')';g.beginPath();g.arc(W*.5+(i%2?1:-1)*(ph*W*.5),cy+ph*H*.5,2+ph*6,0,7);g.fill()}
+  requestAnimationFrame(fr)}
+ requestAnimationFrame(fr)})();
 
-  /* ---------- tabs ---------- */
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-  var pill = document.getElementById('pill');
-  var panels = {chat:document.getElementById('panel-chat'), book:document.getElementById('panel-book'), about:document.getElementById('panel-about')};
-  var tabbarBtns = Array.prototype.slice.call(document.querySelectorAll('nav.tabbar button'));
-  var currentTab = 'chat';
-
-  function movePill(){
-    var on = document.querySelector('.tab.on');
-    if(!on) return;
-    var wrap = document.getElementById('tabs').getBoundingClientRect();
-    var r = on.getBoundingClientRect();
-    pill.style.width = r.width + 'px';
-    pill.style.transform = 'translateX(' + (r.left - wrap.left) + 'px)';
-  }
-  function setTab(name){
-    currentTab = name;
-    tabs.forEach(function(t){ t.classList.toggle('on', t.dataset.tab === name); });
-    tabbarBtns.forEach(function(b){ b.classList.toggle('on', b.dataset.tab === name); });
-    Object.keys(panels).forEach(function(k){ panels[k].classList.toggle('on', k === name); });
-    movePill();
-    window.scrollTo({top:0, behavior:'smooth'});
-  }
-  tabs.forEach(function(t){ t.addEventListener('click', function(){ setTab(t.dataset.tab); }); });
-  tabbarBtns.forEach(function(b){ b.addEventListener('click', function(){ setTab(b.dataset.tab); }); });
-  window.addEventListener('resize', movePill);
-  setTimeout(movePill, 60);
-
-  /* ---------- chat ---------- */
-  var box = document.getElementById('chatbox');
-  var chips = document.getElementById('chips');
-  var input = document.getElementById('msgInput');
-  var replied = {};
-
-  var ANSWERS = [
-    {keys:['خدم','بتعملو','ايه','إيه','جلسات','انواع','أنواع'],
-     text:'وعد بيعمل سيشن تصوير للأطفال وعيد الميلاد، وكمان مواليد وعائلة ومناسبات صغيرة <br>تحبي تحجزي أنهي نوع؟',
-     chips:['عيد ميلاد طفل','مواليد وحمل','سيشن عائلة']},
-    {keys:['عنوان','فين','مكان','لوكيشن','مكانكم','فرع'],
-     text:'الاستوديو في <b>سيدي بشر — شارع المسرح، بجوار صيدلية الميلاد</b>، الإسكندرية <br>العنوان من صفحة الاستوديو العامة.',
-     chips:['الحجز','المواعيد']},
-    {keys:['مواعيد','وقت','ساعات','مفتوح','بتفتحوا','امتى','إمتى'],
-     text:'مواعيد العمل مش منشورة على الصفحة العامة، فمش هخترعلك مواعيد <br>في النسخة الحقيقية المواعيد المتاحة بتظهر من الاستوديو نفسه.',
-     chips:['الحجز','العنوان']},
-    {keys:['سعر','أسعار','اسعار','تكلفة','تكليف','كام','بكام'],
-     text:'مفيش أسعار منشورة، والتكلفة بتختلف حسب نوع الجلسة وعدد الصور <br>مش هحطلك رقم من عندي — في النسخة الحقيقية السعر بيتحدد من الاستوديو.',
-     chips:['الحجز','الخدمات']},
-    {keys:['حجز','احجز','أحجز','موعد','معاد'],
-     text:'تمام! خدي دقيقة واختاري نوع الجلسة واليوم والوقت من صفحة <b>الحجز</b> ',
-     chips:[], action:'book'},
-    {keys:['عيد ميلاد','ميلاد','طفل','اطفال','أطفال','ماما'],
-     text:'عيد ميلاد طفلك قرب؟  وعد بيعمل سيشن عيد ميلاد بتفاصيله — ده اللي منشور على صفحتهم.<br>تحبي تشوفي الأيام المتاحة؟',
-     chips:['الحجز','الأسعار']},
-    {keys:['مواليد','حمل','بيبي','رضيع'],
-     text:'سيشن مواليد وحمل من الأنواع اللي الاستوديو بيقدمها <br>بيحتاج تنسيق مسبق مع الاستوديو، فالأفضل تسأليه على الرقم.',
-     chips:['الحجز','العنوان']},
-    {keys:['عائلة','عيله','عيلة','فاميلي'],
-     text:'سيشن العائلة بيجمع الأهل كلهم في صور واحدة ‍‍<br>قوليلي عدد الأفراد في النسخة الحقيقية وهيظهرلك الميعاد المناسب.',
-     chips:['الحجز']},
-    {keys:['رقم','تليفون','اتصال','تواصل','واتساب','كلم'],
-     text:'رقم الاستوديو المنشور: <b>01015303077</b> <br>تقدر تكلمهم على طول من صفحة «عن الاستوديو».',
-     chips:['العنوان','الحجز']},
-    {keys:['مسابقة','عرض','عروض','خصم'],
-     text:'الاستوديو عمل مسابقة سيشن مجاني قبل كده <br>في النسخة الحقيقية البوت بيبلغ العملاء بأي عرض جديد أول ما ينزل.',
-     chips:['الحجز']},
-    {keys:['شكرا','شكرًا','تمام','ماشي','اوك','أوكي'],
-     text:'تحت أمرك  لو حبيتي تحجزي، صفحة الحجز جاهزة.',
-     chips:['الحجز']}
-  ];
-
-  function addMsg(who, html, delay){
-    return new Promise(function(res){
-      setTimeout(function(){
-        var d = document.createElement('div');
-        d.className = 'msg ' + who;
-        d.innerHTML = html;
-        box.appendChild(d);
-        box.scrollTop = box.scrollHeight;
-        res(d);
-      }, delay || 0);
-    });
-  }
-  function typing(ms){
-    return new Promise(function(res){
-      var t = document.createElement('div');
-      t.className = 'typing';
-      t.innerHTML = '<i></i><i></i><i></i>';
-      box.appendChild(t);
-      box.scrollTop = box.scrollHeight;
-      setTimeout(function(){ t.remove(); res(); }, ms);
-    });
-  }
-  function renderChips(list){
-    chips.innerHTML = '';
-    (list||[]).forEach(function(c){
-      var b = document.createElement('button');
-      b.className = 'chip';
-      b.textContent = c;
-      b.addEventListener('click', function(){ handleUser(c); });
-      chips.appendChild(b);
-    });
-  }
-
-  function findAnswer(txt){
-    var t = txt.toLowerCase();
-    for (var i=0;i<ANSWERS.length;i++){
-      for (var k=0;k<ANSWERS[i].keys.length;k++){
-        if (t.indexOf(ANSWERS[i].keys[k]) > -1) return ANSWERS[i];
-      }
-    }
-    return {text:'مش متأكد إني فهمت  أقدر أساعدك في: الخدمات، العنوان، المواعيد، الأسعار، والحجز.<br>وممكن تكلمي الاستوديو على <b>01015303077</b>.',
-            chips:['الخدمات','العنوان','الحجز']};
-  }
-
-  function handleUser(txt){
-    if (!txt.trim()) return;
-    input.value = '';
-    addMsg('me', txt);
-    var a = findAnswer(txt);
-    typing(750).then(function(){
-      addMsg('bot', a.text + '<span class="meta">المساعد التجريبي · دلوقتي</span>');
-      renderChips(a.chips);
-      if (a.action === 'book') setTimeout(function(){ setTab('book'); }, 900);
-    });
-  }
-  document.getElementById('sendBtn').addEventListener('click', function(){ handleUser(input.value); });
-  input.addEventListener('keydown', function(e){ if(e.key === 'Enter') handleUser(input.value); });
-
-  /* ---------- booking ---------- */
-  var state = {type:'', day:'', time:'', step:1, done:false};
-  var stepEls = {1:document.getElementById('step1'),2:document.getElementById('step2'),3:document.getElementById('step3'),4:document.getElementById('step4')};
-  var doneEl = document.getElementById('stepDone');
-  var navRow = document.getElementById('navRow');
-  var nextBtn = document.getElementById('nextBtn');
-  var backBtn = document.getElementById('backBtn');
-  var stepsBar = document.querySelectorAll('#steps i');
-
-  var DAYS_AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-  var MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-
-  function buildDays(){
-    var wrap = document.getElementById('days');
-    wrap.innerHTML = '';
-    var base = new Date();
-    for (var i=1;i<=7;i++){
-      var d = new Date(base.getTime() + i*86400000);
-      var label = (i===1 ? 'بكرة' : DAYS_AR[d.getDay()]);
-      var b = document.createElement('button');
-      b.className = 'day';
-      b.innerHTML = '<b>' + label + '</b><span>' + d.getDate() + ' ' + MONTHS_AR[d.getMonth()] + '</span>';
-      b.dataset.day = label + ' ' + d.getDate() + ' ' + MONTHS_AR[d.getMonth()];
-      b.addEventListener('click', function(){
-        Array.prototype.forEach.call(wrap.children, function(c){ c.classList.remove('sel'); });
-        this.classList.add('sel');
-        state.day = this.dataset.day;
-      });
-      wrap.appendChild(b);
-    }
-  }
-  buildDays();
-
-  var SLOTS = ['11:00 ص','12:30 م','2:00 م','4:00 م','5:30 م','7:00 م'];
-  (function(){
-    var wrap = document.getElementById('slots');
-    SLOTS.forEach(function(s){
-      var b = document.createElement('button');
-      b.className = 'slot';
-      b.textContent = s;
-      b.addEventListener('click', function(){
-        Array.prototype.forEach.call(wrap.children, function(c){ c.classList.remove('sel'); });
-        this.classList.add('sel');
-        state.time = s;
-      });
-      wrap.appendChild(b);
-    });
-  })();
-
-  document.querySelectorAll('#types .type').forEach(function(t){
-    t.addEventListener('click', function(){
-      document.querySelectorAll('#types .type').forEach(function(x){ x.classList.remove('sel'); });
-      this.classList.add('sel');
-      state.type = this.dataset.type;
-    });
-  });
-
-  function showStep(n){
-    state.step = n;
-    Object.keys(stepEls).forEach(function(k){ stepEls[k].style.display = (+k === n ? 'block' : 'none'); });
-    doneEl.style.display = 'none';
-    navRow.style.display = (n === 4 ? 'none' : 'flex');
-    backBtn.style.display = (n === 1 ? 'none' : 'block');
-    nextBtn.textContent = 'التالي';
-    stepsBar.forEach(function(el,i){ el.classList.toggle('on', i < n); });
-    if (n === 4){
-      var s = document.getElementById('summaryMini');
-      if (s) s.remove();
-    }
-  }
-  function showDone(){
-    state.done = true;
-    Object.keys(stepEls).forEach(function(k){ stepEls[k].style.display = 'none'; });
-    doneEl.style.display = 'block';
-    navRow.style.display = 'none';
-    stepsBar.forEach(function(el){ el.classList.add('on'); });
-
-    var name = (document.getElementById('fName').value || 'سارة أحمد').trim();
-    var phone = (document.getElementById('fPhone').value || '01000000000').trim();
-    document.getElementById('summary').innerHTML =
-      '<div class="srow"><span>الجلسة</span><b>' + (state.type || 'عيد ميلاد طفل') + '</b></div>' +
-      '<div class="srow"><span>اليوم</span><b>' + (state.day || 'بكرة') + '</b></div>' +
-      '<div class="srow"><span>الوقت</span><b>' + (state.time || '4:00 م') + '</b></div>' +
-      '<div class="srow"><span>الاسم</span><b>' + name + '</b></div>' +
-      '<div class="srow"><span>الموبايل</span><b dir="ltr">' + phone + '</b></div>' +
-      '<div class="srow"><span>الحالة</span><b style="color:var(--green)">بانتظار تأكيد الاستوديو</b></div>';
-
-    var box2 = document.getElementById('confetti');
-    box2.innerHTML = '';
-    var colors = ['#ffd9a8','#f7bda9','#e2745c','#8fdcb2','#ffffff'];
-    for (var i=0;i<20;i++){
-      var p = document.createElement('i');
-      p.style.left = (Math.random()*100) + '%';
-      p.style.top = (Math.random()*18) + '%';
-      p.style.background = colors[i % colors.length];
-      p.style.animationDelay = (Math.random()*.7) + 's';
-      p.style.animationDuration = (1.9 + Math.random()*1.3) + 's';
-      box2.appendChild(p);
-    }
-    window.scrollTo({top:0, behavior:'smooth'});
-  }
-
-  nextBtn.addEventListener('click', function(){
-    if (state.step < 4) showStep(state.step + 1);
-  });
-  document.getElementById('confirmBtn').addEventListener('click', showDone);
-  document.getElementById('backBtn4').addEventListener('click', function(){ showStep(3); });
-  backBtn.addEventListener('click', function(){ if (state.step > 1) showStep(state.step - 1); });
-  document.getElementById('againBtn').addEventListener('click', function(){
-    state.type = ''; state.day = ''; state.time = ''; state.done = false;
-    document.querySelectorAll('#types .type, #days .day, #slots .slot').forEach(function(x){ x.classList.remove('sel'); });
-    showStep(1);
-  });
-
-  /* ---------- screenshot presets ---------- */
-  function seedChat(){
-    box.innerHTML = '';
-    addMsg('bot', 'أهلاً بيكي في ستوديو وعد <br>أنا المساعد التجريبي. أقدر أساعدك في الخدمات، العنوان، المواعيد، أو الحجز.', 60);
-    addMsg('me', 'عايزة أعرف الخدمات', 700);
-    setTimeout(function(){
-      addMsg('bot', 'وعد بيعمل سيشن تصوير للأطفال وعيد الميلاد، وكمان مواليد وعائلة ومناسبات صغيرة <br>تحبي تحجزي أنهي نوع؟<span class="meta">المساعد التجريبي · دلوقتي</span>');
-      renderChips(['عيد ميلاد طفل','مواليد وحمل','سيشن عائلة','الأسعار']);
-    }, 1500);
-  }
-
-  if (view === 'chat'){
-    setTab('chat'); seedChat();
-  } else if (view === 'book'){
-    setTab('book'); showStep(1);
-    setTimeout(function(){
-      document.querySelector('#types .type').classList.add('sel');
-      state.type = 'عيد ميلاد طفل';
-    }, 100);
-  } else if (view === 'confirm'){
-    setTab('book');
-    state.type = 'عيد ميلاد طفل'; state.day = 'بكرة 2 ديسمبر'; state.time = '4:00 م';
-    showStep(4);
-    setTimeout(showDone, 120);
-  } else if (view === 'form'){
-    setTab('book'); state.type = 'عيد ميلاد طفل'; showStep(4);
-  } else if (view === 'about'){
-    setTab('about');
-  } else {
-    seedChat();
-  }
-
-  // keep pill aligned after fonts load
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePill);
-})();
+/* tabs */
+var tabs=document.querySelectorAll('.tab');
+function go(i){tabs.forEach(function(t,k){t.classList.toggle('on',k==i)});
+ document.querySelectorAll('.pane').forEach(function(p,k){p.classList.toggle('on',k==i)});
+ $('#pill').style.transform='translateX('+(-100*i)+'%)'}
+tabs.forEach(function(t){t.onclick=function(){go(+t.dataset.t)}});
+/* data */
+var COURSES=[
+ {k:'مبتدئين',d:'من 8 لـ 12 حصة حسب أدائك. لو معندكش فكرة ولا رخصة'},
+ {k:'تكميلي',d:'من 6 لـ 10 حصص. لو عندك فكرة ومعندكش رخصة'},
+ {k:'ممارسة',d:'من 3 لـ 6 حصص. لو عندك فكرة ومعاك رخصة'},
+ {k:'خدمة أخرى',d:'عادي، متتالي، مكثف، VIP أو MIX'}];
+var BR=['المندرة','ميامي','فيكتوريا','سيدي جابر','سموحة','الإبراهيمية'];
+var ADDR={'المندرة':'دوران المندرة، الجامع جمال عبد الناصر، فوق مطعم الفلاح، الدور الأول','ميامي':'شارع إسكندر إبراهيم، أمام أبو فارس السوري','فيكتوريا':'أول فيكتوريا من شارع ملك حفني بحري، أمام محلات باتا، عمارة 18، الدور الأول','سيدي جابر':'بجوار السوبر جت القديم','سموحة':'أمام باب نادي سموحة','الإبراهيمية':'بجوار كلية الهندسة'};
+var SLOTS=['9:00 ص','11:00 ص','1:00 م','3:00 م','5:00 م','7:00 م'];
+/* chat */
+var msgs=$('#msgs'),chips=$('#chips');
+function add(t,c){var d=document.createElement('div');d.className='m '+c;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function bot(t,after){var ty=document.createElement('div');ty.className='m bot typing';ty.innerHTML='<i></i><i></i><i></i>';msgs.appendChild(ty);msgs.scrollTop=msgs.scrollHeight;
+ setTimeout(function(){ty.remove();add(t,'bot');if(after)after()},700+Math.min(t.length*5,700))}
+var CH=['الكورسات','الفروع','أوراق الرخصة','الأسعار','مواعيد العمل','أوتوماتيك ولا مانيوال؟','عايز أحجز'];
+CH.forEach(function(c){var b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=function(){ask(c)};chips.appendChild(b)});
+var R=[
+ [/حجز|احجز|أحجز|موعد|سجل|اشترك|اشتراك/,'تمام، الحجز بياخد دقيقة. اختار الكورس والفرع واليوم والميعاد من تبويب «الحجز». في النموذج ده التأكيد بيظهر جوه الصفحة بس.',1],
+ [/سعر|اسعار|أسعار|بكام|كام|تكلف|فلوس|تمن|ثمن/,'مفيش أسعار منشورة على موقع الأكاديمية، ومش هحطلك رقم من عندي. الأفضل تتصل بالفرع وتسأل عن سعر الكورس اللي يناسبك: 01222715025 أو 01000766267.'],
+ [/مواعيد العمل|ساعات|بتفتح|بتقفل|فاتح|مفتوح|امتى|إمتى/,'مواعيد العمل مش منشورة على الموقع. اتصل بالفرع الأقرب وهيقولك المواعيد: 01222715025 أو 01000766267.'],
+ [/اوتوماتيك|أوتوماتيك|مانيوال|عادي|عادية|ناقل/,'التدريب بيتم على سيارات مانيوال عادية وحديثة، وكمان سيارات أوتوماتيك. وتقدر تحدد اللي يناسبك وقت الحجز مع الفرع.'],
+ [/مبتدئ|مبتدي|اول مرة|أول مرة|معنديش فكرة|اتعلم/,'كورس المبتدئين: من 8 لـ 12 حصة حسب أدائك. مناسب لو معندكش فكرة عن القيادة ولا رخصة.'],
+ [/تكميلي|عندي فكرة/,'الكورس التكميلي: من 6 لـ 10 حصص. لو عندك فكرة سابقة عن القيادة ومعندكش رخصة.'],
+ [/ممارسة|معايا رخصة|معايا رخصه|عندي رخصة/,'كورس الممارسة: من 3 لـ 6 حصص حسب خلفيتك. لو عندك فكرة ومعاك رخصة وعايز تتمرن أكتر.'],
+ [/vip|VIP|مكثف|متتالي|mix|MIX|خدمات/,'فيه كورسات تانية: عادي، متتالي، مكثف، VIP، وMIX. ومدة الكورس بتتوقف على وقت فراغك.'],
+ [/كورس|كورسات|دورة|دورات|حصص|حصة/,'الكورسات:\n• مبتدئين: من 8 لـ 12 حصة\n• تكميلي: من 6 لـ 10 حصص\n• ممارسة: من 3 لـ 6 حصص\n• خدمات أخرى: عادي، متتالي، مكثف، VIP، MIX\nقولي وضعك وأرشحلك الأنسب.'],
+ [/ورق|اوراق|أوراق|مستند|رخصة خاصة|استخراج|شهادة/,'أوراق استخراج رخصة خاصة:\n• أصل شهادة التخرج للاطلاع\n• شهادة باطنة ونظر وفصيلة دم\n• 4 صور شخصية\n• البطاقة الشخصية وصورة منها'],
+ [/مندرة|المندرة/,'فرع المندرة: دوران المندرة، الجامع جمال عبد الناصر، فوق مطعم الفلاح، الدور الأول.'],
+ [/ميامي/,'فرع ميامي: شارع إسكندر إبراهيم، أمام أبو فارس السوري.'],
+ [/فيكتوريا/,'فرع فيكتوريا: أول فيكتوريا من شارع ملك حفني بحري، أمام محلات باتا، عمارة 18، الدور الأول.'],
+ [/جابر/,'فرع سيدي جابر: بجوار السوبر جت القديم.'],
+ [/سموحة|سموحه/,'فرع سموحة: أمام باب نادي سموحة.'],
+ [/ابراهيم|إبراهيم|الابراهيمية|الإبراهيمية|ابراهميه/,'فرع الإبراهيمية: بجوار كلية الهندسة.'],
+ [/فرع|فروع|عنوان|مكان|فين|اماكن|أماكن/,'الفروع في الإسكندرية: المندرة، ميامي، فيكتوريا، سيدي جابر، سموحة، الإبراهيمية. قولي أنهي فرع وأديك العنوان بالتفصيل.'],
+ [/تليفون|رقم|اتصل|واتس|تواصل|ايميل|إيميل/,'أرقام الأكاديمية:\n01222715025\n01000766267\n01122668336\nأرضي: 03/3587837 و03/5804005\nإيميل: info@alkaeddrivingschool.com'],
+ [/مدرب|مدربة|بنات|سيدات|ست/,'الأكاديمية فيها مدربين ومدربات على مستوى احترافي حسب ما هو منشور على الموقع. للتفاصيل اتصل بالفرع.'],
+ [/اختبار|امتحان|رخصة/,'الأكاديمية بتأهلك نظرياً وعملياً لاختبارات الحصول على الرخصة بأنواعها، الخاصة والمهنية.'],
+ [/اهلا|أهلا|مرحبا|سلام|هاي|صباح|مساء|ازيك/,'أهلاً بحضرتك في أكاديمية القائد أقدر أساعدك في الكورسات والفروع والأوراق والحجز.']
+];
+function ask(q){add(q,'me');var a=null,g=0;
+ for(var i=0;i<R.length;i++){if(R[i][0].test(q)){a=R[i][1];g=R[i][2];break}}
+ if(!a)a='معنديش إجابة مؤكدة على ده. جرب تسأل عن الكورسات أو الفروع أو الأوراق، أو اتصل بالفرع: 01222715025.';
+ bot(a,function(){if(g){setTimeout(function(){go(1)},500)}})}
+function sendIt(){var v=$('#in').value.trim();if(!v)return;$('#in').value='';ask(v)}
+$('#sb').onclick=sendIt;$('#in').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();sendIt()}};
+setTimeout(function(){bot('أهلاً بحضرتك في أكاديمية القائد لتعليم القيادة\nاسألني عن الكورسات أو الفروع أو الأوراق المطلوبة، أو احجز حصتك من تبويب «الحجز».')},5600);
+/* booking */
+var S={};var bk=$('#bk');var step=0;
+function days(){var o=[],n=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],m=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+ for(var i=1;i<=7;i++){var d=new Date();d.setDate(d.getDate()+i);o.push(n[d.getDay()]+' '+d.getDate()+' '+m[d.getMonth()])}return o}
+function bar(n){var h='<div class="steps">';for(var i=0;i<4;i++)h+='<i class="'+(i<=n?'on':'')+'"></i>';return h+'</div>'}
+function rb(){return step>0?'<button class="back" id="bb">→ رجوع</button>':''}
+function render(){var h='',i;bk.scrollTop=0;
+ if(step==0){h=bar(0)+'<h2>اختار الكورس</h2><p class="sub">الخطوة 1 من 4</p>';
+  COURSES.forEach(function(c,i){h+='<button class="opt '+(S.c==c.k?'sel':'')+'" data-i="'+i+'"><b>كورس '+c.k+'</b><span>'+c.d+'</span></button>'})}
+ if(step==1){h=rb()+bar(1)+'<h2>اختار الفرع</h2><p class="sub">الخطوة 2 من 4</p><div class="grid">';
+  BR.forEach(function(b,i){h+='<button class="opt '+(S.b==b?'sel':'')+'" data-i="'+i+'"><b>'+b+'</b></button>'});h+='</div>'}
+ if(step==2){h=rb()+bar(2)+'<h2>اليوم والميعاد</h2><p class="sub">الخطوة 3 من 4 · المواعيد دي للتجربة بس، مش مواعيد الأكاديمية الفعلية</p><div class="grid">';
+  days().forEach(function(d,i){h+='<button class="opt '+(S.d==d?'sel':'')+'" data-i="'+i+'"><b>'+d+'</b></button>'});
+  h+='</div>';if(S.d){h+='<p class="sub" style="margin-top:14px">الميعاد</p><div class="grid">';SLOTS.forEach(function(s,i){h+='<button class="opt sl '+(S.t==s?'sel':'')+'" data-i="'+i+'"><b>'+s+'</b></button>'});h+='</div>'}
+  h+='<button class="go" id="nx" style="margin-top:16px" '+(S.d&&S.t?'':'disabled')+'>التالي</button>'}
+ if(step==3){h=rb()+bar(3)+'<h2>بياناتك</h2><p class="sub">الخطوة 4 من 4 · اكتب أي اسم ورقم تجريبي. مفيش حاجة بتتبعت أو بتتحفظ</p>'+
+  '<label class="field"><span>الاسم</span><input id="fn" value="'+(S.n||'')+'" placeholder="مثال: أحمد"></label>'+
+  '<label class="field"><span>رقم الموبايل</span><input id="fp" type="tel" inputmode="numeric" value="'+(S.p||'')+'" placeholder="01XXXXXXXXX"></label><div class="err" id="er"></div><button class="go" id="cf">تأكيد الحجز (تجريبي)</button>'}
+ if(step==4){h='<div class="done"><svg class="ck" viewBox="0 0 88 88"><circle cx="44" cy="44" r="40"/><path d="M26 45l12 12 24-26"/></svg><h2>تم الحجز (تجريبي)</h2><p class="sub">كده الحجز هيظهر للعميل في النسخة الفعلية</p>'+
+  '<div class="sum"><div><em>رقم الحجز</em><b>Q-4827</b></div><div><em>الكورس</em><b>'+S.c+'</b></div><div><em>الفرع</em><b>'+S.b+'</b></div><div><em>الميعاد</em><b>'+S.d+' · '+S.t+'</b></div><div><em>الاسم</em><b>'+S.n+'</b></div></div>'+
+  '<div class="note">ده عرض تجريبي: مفيش رسالة اتبعتت ولا بيانات اتحفظت لأي حد. للحجز الفعلي اتصل بالأكاديمية: 01222715025 أو 01000766267</div><button class="go" id="again">جرّب حجز تاني</button></div>'}
+ bk.innerHTML=h;
+ var b=$('#bb');if(b)b.onclick=function(){step--;render()};
+ bk.querySelectorAll('.opt').forEach(function(o){o.onclick=function(){var i=+o.dataset.i;
+  if(step==0){S.c=COURSES[i].k;step=1;render()}
+  else if(step==1){S.b=BR[i];step=2;render()}
+  else if(step==2){if(o.classList.contains('sl')){S.t=SLOTS[i]}else{S.d=days()[i];S.t=null}var y=bk.scrollTop;render();bk.scrollTop=y;if(!o.classList.contains('sl'))bk.scrollTo({top:bk.scrollHeight,behavior:'smooth'})}}});
+ var nx=$('#nx');if(nx)nx.onclick=function(){step=3;render()};
+ var cf=$('#cf');if(cf)cf.onclick=function(){var n=$('#fn').value.trim(),p=$('#fp').value.trim();S.n=n;S.p=p;
+  if(n.length<2){$('#er').textContent='اكتب الاسم';return}
+  if(!/^01[0125][0-9]{8}$/.test(p.replace(/\s/g,''))){$('#er').textContent='اكتب رقم موبايل مصري صحيح من 11 رقم';return}
+  step=4;render();confetti()};
+ var ag=$('#again');if(ag)ag.onclick=function(){S={};step=0;render()}}
+function confetti(){var c=['#ffc233','#ff9d1c','#35d07f','#4d8cff','#fff'];for(var i=0;i<40;i++){var e=document.createElement('i');e.className='conf';e.style.right=Math.random()*100+'%';e.style.background=c[i%5];e.style.animationDelay=Math.random()*.6+'s';$('#app').appendChild(e);setTimeout(function(x){x.remove()},3400,e)}}
+render();
 </script>
 </body>
 </html>
