@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="تواصل مع أكاديمية القائد لتعليم قيادة السيارات في الإسكندرية، تعرّف على الكورسات والفروع وجهّز طلب حجزك.">
 <title>أكاديمية القائد لتعليم القيادة | نموذج تجريبي</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--bg:#0b1220;--card:#131c2f;--card2:#1a2540;--gold:#ffc233;--gold2:#ff9d1c;--tx:#f2f5fb;--mut:#9aa8c4;--ok:#35d07f}
-html,body{height:100%;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;overflow:hidden}
+html,body{min-height:100%;height:100%;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;overflow:hidden} body{overscroll-behavior:none}
 button{font-family:inherit;cursor:pointer;border:0;color:inherit}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:520px;margin:0 auto;background:var(--bg);overflow:hidden}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;width:100%;max-width:620px;margin:0 auto;background:var(--bg);overflow:hidden;isolation:isolate;box-shadow:0 0 60px #0005}
 .bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;animation:fl 14s ease-in-out infinite alternate}
 .b1{width:260px;height:260px;background:#ff9d1c;top:-80px;right:-60px}
@@ -105,12 +107,29 @@ h2{font-size:18px;margin-bottom:4px}
 .t2{font-size:14px;color:#c4cee6;margin-top:8px;opacity:0;transition:opacity 1s}
 .show{opacity:1!important;transform:none!important;filter:none!important}
 .skip{position:absolute;top:60px;left:14px;z-index:3;background:#1a2540cc;padding:6px 12px;border-radius:14px;font-size:12px;color:#c4cee6}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:disabled{cursor:not-allowed}
+.opt:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card a:hover,.src a:hover{text-decoration:underline}
+#msgs{overscroll-behavior:contain}
+.scroll{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#344466 transparent}
+@media(min-width:700px){
+ #app{top:18px;bottom:18px;height:auto;border:1px solid #263552;border-radius:24px}
+ .banner{border-radius:24px 24px 0 0}
+}
+@media(max-height:650px){
+ header{padding:7px 12px}.logo{width:34px;height:34px}.tabs{margin-bottom:5px}
+ .tab{padding:8px 4px}.scroll{padding-top:3px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
 <div id="app">
 <div class="bg"><canvas id="bgc"></canvas></div>
-<div class="banner">نموذج تجريبي من محمد طارق، مش الصفحة الرسمية للأكاديمية</div>
+<div class="banner">واجهة تجريبية غير رسمية · طلب الحجز يُرسل عبر واتساب بعد مراجعة البيانات</div>
 <header>
 <div class="logo"><svg viewBox="0 0 64 64" fill="none" stroke="#201500" stroke-width="5" stroke-linecap="round"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="6" fill="#201500"/><path d="M6 32h20M38 32h20M32 38v20"/></svg></div>
 <div><h1>أكاديمية القائد</h1><small>لتعليم قيادة السيارات · الإسكندرية</small></div>
@@ -140,8 +159,8 @@ h2{font-size:18px;margin-bottom:4px}
 <li><b>الإبراهيمية:</b> بجوار كلية الهندسة</li></ul></div>
 <div class="card"><h3>أوراق الرخصة الخاصة</h3><ul><li>أصل شهادة التخرج للاطلاع</li><li>شهادة باطنة ونظر وفصيلة دم</li><li>4 صور شخصية</li><li>البطاقة الشخصية وصورة منها</li></ul></div>
 <div class="card"><h3>التواصل</h3><p>
-<a href="tel:01222715025">01222715025</a> · <a href="tel:01000766267">01000766267</a> · <a href="tel:01122668336">01122668336</a><br>
-<a href="tel:033587837">03/3587837</a> · <a href="tel:035804005">03/5804005</a><br>info@alkaeddrivingschool.com</p></div>
+<a href="tel:01222715025" aria-label="اتصال بالرقم 01222715025">01222715025</a> · <a href="tel:01000766267">01000766267</a> · <a href="tel:01122668336">01122668336</a><br>
+<a href="tel:033587837">03/3587837</a> · <a href="tel:035804005">03/5804005</a><br><a href="mailto:info@alkaeddrivingschool.com">info@alkaeddrivingschool.com</a></p></div>
 <p class="src">المعلومات من الموقع العام للأكاديمية: <a href="https://alkaeddrivingschool.com/">alkaeddrivingschool.com</a>. مفيش أسعار ولا مواعيد عمل منشورة، ومش هنخمّن أي رقم.</p>
 </div></section>
 </main>
@@ -189,7 +208,7 @@ function gauge(g,cx,cy,R,p){g.save();g.lineCap='round';
   g.globalAlpha=ga;gauge(g,W/2,H*.3,W*.26,gp);g.globalAlpha=1;
   if(t>2.4&&t<2.75){g.fillStyle='rgba(255,255,255,'+(1-Math.abs(t-2.55)/.2)*.85+')';g.fillRect(0,0,W,H)}
   if(t>2.65&&!fired.a){fired.a=1;setTimeout(function(){$('#t0').classList.add('show')},100);setTimeout(function(){$('#t1').classList.add('show')},350);setTimeout(function(){$('#t2').classList.add('show')},1100)}
-  if(t>5.3){hideIntro();return}
+  if(t>4.2){hideIntro();return}
   requestAnimationFrame(fr)}
  requestAnimationFrame(fr)})();
 /* background */
@@ -247,15 +266,17 @@ var R=[
  [/اختبار|امتحان|رخصة/,'الأكاديمية بتأهلك نظرياً وعملياً لاختبارات الحصول على الرخصة بأنواعها، الخاصة والمهنية.'],
  [/اهلا|أهلا|مرحبا|سلام|هاي|صباح|مساء|ازيك/,'أهلاً بحضرتك في أكاديمية القائد أقدر أساعدك في الكورسات والفروع والأوراق والحجز.']
 ];
-function ask(q){add(q,'me');var a=null,g=0;
- for(var i=0;i<R.length;i++){if(R[i][0].test(q)){a=R[i][1];g=R[i][2];break}}
- if(!a)a='معنديش إجابة مؤكدة على ده. جرب تسأل عن الكورسات أو الفروع أو الأوراق، أو اتصل بالفرع: 01222715025.';
- bot(a,function(){if(g){setTimeout(function(){go(1)},500)}})}
+function normalizeArabic(s){return String(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/[ى]/g,'ي').replace(/[ة]/g,'ه').replace(/[ًٌٍَُِّْـ]/g,'').trim()}
+function ask(q){add(q,'me');var a=null,g=0,clean=normalizeArabic(q);
+ for(var i=0;i<R.length;i++){if(R[i][0].test(q)||R[i][0].test(clean)){a=R[i][1];g=R[i][2];break}}
+ if(!a)a='مش متأكد من المعلومة دي، ومش هديك إجابة غير مؤكدة. تقدر تسأل عن الكورسات أو الفروع أو الأوراق، أو تتواصل مباشرة مع الأكاديمية على 01222715025 أو 01000766267.';
+ bot(a,function(){if(g){setTimeout(function(){go(1)},350)}})}
 function sendIt(){var v=$('#in').value.trim();if(!v)return;$('#in').value='';ask(v)}
 $('#sb').onclick=sendIt;$('#in').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();sendIt()}};
 setTimeout(function(){bot('أهلاً بحضرتك في أكاديمية القائد لتعليم القيادة\nاسألني عن الكورسات أو الفروع أو الأوراق المطلوبة، أو احجز حصتك من تبويب «الحجز».')},5600);
 /* booking */
 var S={};var bk=$('#bk');var step=0;
+function escapeHTML(value){return String(value==null?'':value).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]})}
 function days(){var o=[],n=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],m=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
  for(var i=1;i<=7;i++){var d=new Date();d.setDate(d.getDate()+i);o.push(n[d.getDay()]+' '+d.getDate()+' '+m[d.getMonth()])}return o}
 function bar(n){var h='<div class="steps">';for(var i=0;i<4;i++)h+='<i class="'+(i<=n?'on':'')+'"></i>';return h+'</div>'}
@@ -265,16 +286,17 @@ function render(){var h='',i;bk.scrollTop=0;
   COURSES.forEach(function(c,i){h+='<button class="opt '+(S.c==c.k?'sel':'')+'" data-i="'+i+'"><b>كورس '+c.k+'</b><span>'+c.d+'</span></button>'})}
  if(step==1){h=rb()+bar(1)+'<h2>اختار الفرع</h2><p class="sub">الخطوة 2 من 4</p><div class="grid">';
   BR.forEach(function(b,i){h+='<button class="opt '+(S.b==b?'sel':'')+'" data-i="'+i+'"><b>'+b+'</b></button>'});h+='</div>'}
- if(step==2){h=rb()+bar(2)+'<h2>اليوم والميعاد</h2><p class="sub">الخطوة 3 من 4 · المواعيد دي للتجربة بس، مش مواعيد الأكاديمية الفعلية</p><div class="grid">';
+ if(step==2){h=rb()+bar(2)+'<h2>اليوم والميعاد</h2><p class="sub">الخطوة 3 من 4 · اختَر الوقت المفضّل، وسيتم تأكيده مع الأكاديمية</p><div class="grid">';
   days().forEach(function(d,i){h+='<button class="opt '+(S.d==d?'sel':'')+'" data-i="'+i+'"><b>'+d+'</b></button>'});
   h+='</div>';if(S.d){h+='<p class="sub" style="margin-top:14px">الميعاد</p><div class="grid">';SLOTS.forEach(function(s,i){h+='<button class="opt sl '+(S.t==s?'sel':'')+'" data-i="'+i+'"><b>'+s+'</b></button>'});h+='</div>'}
   h+='<button class="go" id="nx" style="margin-top:16px" '+(S.d&&S.t?'':'disabled')+'>التالي</button>'}
- if(step==3){h=rb()+bar(3)+'<h2>بياناتك</h2><p class="sub">الخطوة 4 من 4 · اكتب أي اسم ورقم تجريبي. مفيش حاجة بتتبعت أو بتتحفظ</p>'+
+ if(step==3){h=rb()+bar(3)+'<h2>بياناتك</h2><p class="sub">الخطوة 4 من 4 · أدخل بيانات صحيحة لتجهيز رسالة طلب الحجز على واتساب</p>'+
   '<label class="field"><span>الاسم</span><input id="fn" value="'+(S.n||'')+'" placeholder="مثال: أحمد"></label>'+
-  '<label class="field"><span>رقم الموبايل</span><input id="fp" type="tel" inputmode="numeric" value="'+(S.p||'')+'" placeholder="01XXXXXXXXX"></label><div class="err" id="er"></div><button class="go" id="cf">تأكيد الحجز (تجريبي)</button>'}
- if(step==4){h='<div class="done"><svg class="ck" viewBox="0 0 88 88"><circle cx="44" cy="44" r="40"/><path d="M26 45l12 12 24-26"/></svg><h2>تم الحجز (تجريبي)</h2><p class="sub">كده الحجز هيظهر للعميل في النسخة الفعلية</p>'+
-  '<div class="sum"><div><em>رقم الحجز</em><b>Q-4827</b></div><div><em>الكورس</em><b>'+S.c+'</b></div><div><em>الفرع</em><b>'+S.b+'</b></div><div><em>الميعاد</em><b>'+S.d+' · '+S.t+'</b></div><div><em>الاسم</em><b>'+S.n+'</b></div></div>'+
-  '<div class="note">ده عرض تجريبي: مفيش رسالة اتبعتت ولا بيانات اتحفظت لأي حد. للحجز الفعلي اتصل بالأكاديمية: 01222715025 أو 01000766267</div><button class="go" id="again">جرّب حجز تاني</button></div>'}
+  '<label class="field"><span>رقم الموبايل</span><input id="fp" type="tel" inputmode="numeric" value="'+(S.p||'')+'" placeholder="01XXXXXXXXX"></label><div class="err" id="er"></div><button class="go" id="cf">إرسال طلب الحجز عبر واتساب</button>'}
+ if(step==4){h='<div class="done"><svg class="ck" viewBox="0 0 88 88"><circle cx="44" cy="44" r="40"/><path d="M26 45l12 12 24-26"/></svg><h2>طلبك جاهز للإرسال</h2><p class="sub">اضغط الزر لفتح واتساب وإرسال التفاصيل للأكاديمية. الحجز لا يصبح مؤكداً إلا بعد رد الأكاديمية.</p>'+
+  '<div class="sum"><div><em>الكورس</em><b>'+escapeHTML(S.c)+'</b></div><div><em>الفرع</em><b>'+escapeHTML(S.b)+'</b></div><div><em>اليوم</em><b>'+escapeHTML(S.d)+'</b></div><div><em>الوقت المفضّل</em><b>'+escapeHTML(S.t)+'</b></div><div><em>الاسم</em><b>'+escapeHTML(S.n)+'</b></div><div><em>رقم الهاتف</em><b>'+escapeHTML(S.p)+'</b></div></div>'+
+  '<div class="note">هذا طلب مبدئي وليس تأكيداً للموعد. المواعيد المعروضة للاختيار فقط، ويجب تأكيد التوافر والسعر مع الأكاديمية.</div>'+
+  '<button class="go" id="waSend">فتح واتساب وإرسال الطلب</button><button class="back" id="again" style="width:100%;margin-top:8px">إنشاء طلب جديد</button></div>'}
  bk.innerHTML=h;
  var b=$('#bb');if(b)b.onclick=function(){step--;render()};
  bk.querySelectorAll('.opt').forEach(function(o){o.onclick=function(){var i=+o.dataset.i;
@@ -284,11 +306,26 @@ function render(){var h='',i;bk.scrollTop=0;
  var nx=$('#nx');if(nx)nx.onclick=function(){step=3;render()};
  var cf=$('#cf');if(cf)cf.onclick=function(){var n=$('#fn').value.trim(),p=$('#fp').value.trim();S.n=n;S.p=p;
   if(n.length<2){$('#er').textContent='اكتب الاسم';return}
-  if(!/^01[0125][0-9]{8}$/.test(p.replace(/\s/g,''))){$('#er').textContent='اكتب رقم موبايل مصري صحيح من 11 رقم';return}
+  var normalizedPhone=p.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[\s-]/g,'');
+  if(!/^01[0125][0-9]{8}$/.test(normalizedPhone)){$('#er').textContent='اكتب رقم موبايل مصري صحيح من 11 رقم';return}
+  S.p=normalizedPhone;
   step=4;render();confetti()};
+ var wa=$('#waSend');if(wa)wa.onclick=function(){
+  var phone='201222715025';
+  var message='السلام عليكم، أرغب في الاستفسار عن طلب حجز:\nالاسم: '+S.n+'\nرقم الهاتف: '+S.p+'\nالكورس: '+S.c+'\nالفرع: '+S.b+'\nاليوم المفضّل: '+S.d+'\nالوقت المفضّل: '+S.t+'\nبرجاء تأكيد السعر وتوافر الموعد.';
+  var url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+  window.open(url,'_blank','noopener,noreferrer');
+ };
  var ag=$('#again');if(ag)ag.onclick=function(){S={};step=0;render()}}
 function confetti(){var c=['#ffc233','#ff9d1c','#35d07f','#4d8cff','#fff'];for(var i=0;i<40;i++){var e=document.createElement('i');e.className='conf';e.style.right=Math.random()*100+'%';e.style.background=c[i%5];e.style.animationDelay=Math.random()*.6+'s';$('#app').appendChild(e);setTimeout(function(x){x.remove()},3400,e)}}
 render();
+</script>
+<script>
+/* Runtime guard: keep the interface usable if a non-critical animation fails. */
+window.addEventListener('error',function(event){
+  if(event&&event.message) console.error('واجهة أكاديمية القائد:',event.message);
+});
+document.querySelectorAll('a[target="_blank"]').forEach(function(a){a.rel='noopener noreferrer'});
 </script>
 </body>
 </html>
@@ -297,13 +334,15 @@ render();
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="تواصل مع أكاديمية القائد لتعليم قيادة السيارات في الإسكندرية، تعرّف على الكورسات والفروع وجهّز طلب حجزك.">
 <title>أكاديمية القائد لتعليم القيادة | نموذج تجريبي</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--bg:#0b1220;--card:#131c2f;--card2:#1a2540;--gold:#ffc233;--gold2:#ff9d1c;--tx:#f2f5fb;--mut:#9aa8c4;--ok:#35d07f}
-html,body{height:100%;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;overflow:hidden}
+html,body{min-height:100%;height:100%;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;overflow:hidden} body{overscroll-behavior:none}
 button{font-family:inherit;cursor:pointer;border:0;color:inherit}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:520px;margin:0 auto;background:var(--bg);overflow:hidden}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;width:100%;max-width:620px;margin:0 auto;background:var(--bg);overflow:hidden;isolation:isolate;box-shadow:0 0 60px #0005}
 .bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;animation:fl 14s ease-in-out infinite alternate}
 .b1{width:260px;height:260px;background:#ff9d1c;top:-80px;right:-60px}
@@ -399,12 +438,29 @@ h2{font-size:18px;margin-bottom:4px}
 .t2{font-size:14px;color:#c4cee6;margin-top:8px;opacity:0;transition:opacity 1s}
 .show{opacity:1!important;transform:none!important;filter:none!important}
 .skip{position:absolute;top:60px;left:14px;z-index:3;background:#1a2540cc;padding:6px 12px;border-radius:14px;font-size:12px;color:#c4cee6}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:disabled{cursor:not-allowed}
+.opt:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card a:hover,.src a:hover{text-decoration:underline}
+#msgs{overscroll-behavior:contain}
+.scroll{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#344466 transparent}
+@media(min-width:700px){
+ #app{top:18px;bottom:18px;height:auto;border:1px solid #263552;border-radius:24px}
+ .banner{border-radius:24px 24px 0 0}
+}
+@media(max-height:650px){
+ header{padding:7px 12px}.logo{width:34px;height:34px}.tabs{margin-bottom:5px}
+ .tab{padding:8px 4px}.scroll{padding-top:3px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
 <div id="app">
 <div class="bg"><canvas id="bgc"></canvas></div>
-<div class="banner">نموذج تجريبي من محمد طارق، مش الصفحة الرسمية للأكاديمية</div>
+<div class="banner">واجهة تجريبية غير رسمية · طلب الحجز يُرسل عبر واتساب بعد مراجعة البيانات</div>
 <header>
 <div class="logo"><svg viewBox="0 0 64 64" fill="none" stroke="#201500" stroke-width="5" stroke-linecap="round"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="6" fill="#201500"/><path d="M6 32h20M38 32h20M32 38v20"/></svg></div>
 <div><h1>أكاديمية القائد</h1><small>لتعليم قيادة السيارات · الإسكندرية</small></div>
@@ -434,8 +490,8 @@ h2{font-size:18px;margin-bottom:4px}
 <li><b>الإبراهيمية:</b> بجوار كلية الهندسة</li></ul></div>
 <div class="card"><h3>أوراق الرخصة الخاصة</h3><ul><li>أصل شهادة التخرج للاطلاع</li><li>شهادة باطنة ونظر وفصيلة دم</li><li>4 صور شخصية</li><li>البطاقة الشخصية وصورة منها</li></ul></div>
 <div class="card"><h3>التواصل</h3><p>
-<a href="tel:01222715025">01222715025</a> · <a href="tel:01000766267">01000766267</a> · <a href="tel:01122668336">01122668336</a><br>
-<a href="tel:033587837">03/3587837</a> · <a href="tel:035804005">03/5804005</a><br>info@alkaeddrivingschool.com</p></div>
+<a href="tel:01222715025" aria-label="اتصال بالرقم 01222715025">01222715025</a> · <a href="tel:01000766267">01000766267</a> · <a href="tel:01122668336">01122668336</a><br>
+<a href="tel:033587837">03/3587837</a> · <a href="tel:035804005">03/5804005</a><br><a href="mailto:info@alkaeddrivingschool.com">info@alkaeddrivingschool.com</a></p></div>
 <p class="src">المعلومات من الموقع العام للأكاديمية: <a href="https://alkaeddrivingschool.com/">alkaeddrivingschool.com</a>. مفيش أسعار ولا مواعيد عمل منشورة، ومش هنخمّن أي رقم.</p>
 </div></section>
 </main>
@@ -483,7 +539,7 @@ function gauge(g,cx,cy,R,p){g.save();g.lineCap='round';
   g.globalAlpha=ga;gauge(g,W/2,H*.3,W*.26,gp);g.globalAlpha=1;
   if(t>2.4&&t<2.75){g.fillStyle='rgba(255,255,255,'+(1-Math.abs(t-2.55)/.2)*.85+')';g.fillRect(0,0,W,H)}
   if(t>2.65&&!fired.a){fired.a=1;setTimeout(function(){$('#t0').classList.add('show')},100);setTimeout(function(){$('#t1').classList.add('show')},350);setTimeout(function(){$('#t2').classList.add('show')},1100)}
-  if(t>5.3){hideIntro();return}
+  if(t>4.2){hideIntro();return}
   requestAnimationFrame(fr)}
  requestAnimationFrame(fr)})();
 /* background */
@@ -541,15 +597,17 @@ var R=[
  [/اختبار|امتحان|رخصة/,'الأكاديمية بتأهلك نظرياً وعملياً لاختبارات الحصول على الرخصة بأنواعها، الخاصة والمهنية.'],
  [/اهلا|أهلا|مرحبا|سلام|هاي|صباح|مساء|ازيك/,'أهلاً بحضرتك في أكاديمية القائد أقدر أساعدك في الكورسات والفروع والأوراق والحجز.']
 ];
-function ask(q){add(q,'me');var a=null,g=0;
- for(var i=0;i<R.length;i++){if(R[i][0].test(q)){a=R[i][1];g=R[i][2];break}}
- if(!a)a='معنديش إجابة مؤكدة على ده. جرب تسأل عن الكورسات أو الفروع أو الأوراق، أو اتصل بالفرع: 01222715025.';
- bot(a,function(){if(g){setTimeout(function(){go(1)},500)}})}
+function normalizeArabic(s){return String(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/[ى]/g,'ي').replace(/[ة]/g,'ه').replace(/[ًٌٍَُِّْـ]/g,'').trim()}
+function ask(q){add(q,'me');var a=null,g=0,clean=normalizeArabic(q);
+ for(var i=0;i<R.length;i++){if(R[i][0].test(q)||R[i][0].test(clean)){a=R[i][1];g=R[i][2];break}}
+ if(!a)a='مش متأكد من المعلومة دي، ومش هديك إجابة غير مؤكدة. تقدر تسأل عن الكورسات أو الفروع أو الأوراق، أو تتواصل مباشرة مع الأكاديمية على 01222715025 أو 01000766267.';
+ bot(a,function(){if(g){setTimeout(function(){go(1)},350)}})}
 function sendIt(){var v=$('#in').value.trim();if(!v)return;$('#in').value='';ask(v)}
 $('#sb').onclick=sendIt;$('#in').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();sendIt()}};
 setTimeout(function(){bot('أهلاً بحضرتك في أكاديمية القائد لتعليم القيادة\nاسألني عن الكورسات أو الفروع أو الأوراق المطلوبة، أو احجز حصتك من تبويب «الحجز».')},5600);
 /* booking */
 var S={};var bk=$('#bk');var step=0;
+function escapeHTML(value){return String(value==null?'':value).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]})}
 function days(){var o=[],n=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],m=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
  for(var i=1;i<=7;i++){var d=new Date();d.setDate(d.getDate()+i);o.push(n[d.getDay()]+' '+d.getDate()+' '+m[d.getMonth()])}return o}
 function bar(n){var h='<div class="steps">';for(var i=0;i<4;i++)h+='<i class="'+(i<=n?'on':'')+'"></i>';return h+'</div>'}
@@ -559,16 +617,17 @@ function render(){var h='',i;bk.scrollTop=0;
   COURSES.forEach(function(c,i){h+='<button class="opt '+(S.c==c.k?'sel':'')+'" data-i="'+i+'"><b>كورس '+c.k+'</b><span>'+c.d+'</span></button>'})}
  if(step==1){h=rb()+bar(1)+'<h2>اختار الفرع</h2><p class="sub">الخطوة 2 من 4</p><div class="grid">';
   BR.forEach(function(b,i){h+='<button class="opt '+(S.b==b?'sel':'')+'" data-i="'+i+'"><b>'+b+'</b></button>'});h+='</div>'}
- if(step==2){h=rb()+bar(2)+'<h2>اليوم والميعاد</h2><p class="sub">الخطوة 3 من 4 · المواعيد دي للتجربة بس، مش مواعيد الأكاديمية الفعلية</p><div class="grid">';
+ if(step==2){h=rb()+bar(2)+'<h2>اليوم والميعاد</h2><p class="sub">الخطوة 3 من 4 · اختَر الوقت المفضّل، وسيتم تأكيده مع الأكاديمية</p><div class="grid">';
   days().forEach(function(d,i){h+='<button class="opt '+(S.d==d?'sel':'')+'" data-i="'+i+'"><b>'+d+'</b></button>'});
   h+='</div>';if(S.d){h+='<p class="sub" style="margin-top:14px">الميعاد</p><div class="grid">';SLOTS.forEach(function(s,i){h+='<button class="opt sl '+(S.t==s?'sel':'')+'" data-i="'+i+'"><b>'+s+'</b></button>'});h+='</div>'}
   h+='<button class="go" id="nx" style="margin-top:16px" '+(S.d&&S.t?'':'disabled')+'>التالي</button>'}
- if(step==3){h=rb()+bar(3)+'<h2>بياناتك</h2><p class="sub">الخطوة 4 من 4 · اكتب أي اسم ورقم تجريبي. مفيش حاجة بتتبعت أو بتتحفظ</p>'+
+ if(step==3){h=rb()+bar(3)+'<h2>بياناتك</h2><p class="sub">الخطوة 4 من 4 · أدخل بيانات صحيحة لتجهيز رسالة طلب الحجز على واتساب</p>'+
   '<label class="field"><span>الاسم</span><input id="fn" value="'+(S.n||'')+'" placeholder="مثال: أحمد"></label>'+
-  '<label class="field"><span>رقم الموبايل</span><input id="fp" type="tel" inputmode="numeric" value="'+(S.p||'')+'" placeholder="01XXXXXXXXX"></label><div class="err" id="er"></div><button class="go" id="cf">تأكيد الحجز (تجريبي)</button>'}
- if(step==4){h='<div class="done"><svg class="ck" viewBox="0 0 88 88"><circle cx="44" cy="44" r="40"/><path d="M26 45l12 12 24-26"/></svg><h2>تم الحجز (تجريبي)</h2><p class="sub">كده الحجز هيظهر للعميل في النسخة الفعلية</p>'+
-  '<div class="sum"><div><em>رقم الحجز</em><b>Q-4827</b></div><div><em>الكورس</em><b>'+S.c+'</b></div><div><em>الفرع</em><b>'+S.b+'</b></div><div><em>الميعاد</em><b>'+S.d+' · '+S.t+'</b></div><div><em>الاسم</em><b>'+S.n+'</b></div></div>'+
-  '<div class="note">ده عرض تجريبي: مفيش رسالة اتبعتت ولا بيانات اتحفظت لأي حد. للحجز الفعلي اتصل بالأكاديمية: 01222715025 أو 01000766267</div><button class="go" id="again">جرّب حجز تاني</button></div>'}
+  '<label class="field"><span>رقم الموبايل</span><input id="fp" type="tel" inputmode="numeric" value="'+(S.p||'')+'" placeholder="01XXXXXXXXX"></label><div class="err" id="er"></div><button class="go" id="cf">إرسال طلب الحجز عبر واتساب</button>'}
+ if(step==4){h='<div class="done"><svg class="ck" viewBox="0 0 88 88"><circle cx="44" cy="44" r="40"/><path d="M26 45l12 12 24-26"/></svg><h2>طلبك جاهز للإرسال</h2><p class="sub">اضغط الزر لفتح واتساب وإرسال التفاصيل للأكاديمية. الحجز لا يصبح مؤكداً إلا بعد رد الأكاديمية.</p>'+
+  '<div class="sum"><div><em>الكورس</em><b>'+escapeHTML(S.c)+'</b></div><div><em>الفرع</em><b>'+escapeHTML(S.b)+'</b></div><div><em>اليوم</em><b>'+escapeHTML(S.d)+'</b></div><div><em>الوقت المفضّل</em><b>'+escapeHTML(S.t)+'</b></div><div><em>الاسم</em><b>'+escapeHTML(S.n)+'</b></div><div><em>رقم الهاتف</em><b>'+escapeHTML(S.p)+'</b></div></div>'+
+  '<div class="note">هذا طلب مبدئي وليس تأكيداً للموعد. المواعيد المعروضة للاختيار فقط، ويجب تأكيد التوافر والسعر مع الأكاديمية.</div>'+
+  '<button class="go" id="waSend">فتح واتساب وإرسال الطلب</button><button class="back" id="again" style="width:100%;margin-top:8px">إنشاء طلب جديد</button></div>'}
  bk.innerHTML=h;
  var b=$('#bb');if(b)b.onclick=function(){step--;render()};
  bk.querySelectorAll('.opt').forEach(function(o){o.onclick=function(){var i=+o.dataset.i;
@@ -578,11 +637,26 @@ function render(){var h='',i;bk.scrollTop=0;
  var nx=$('#nx');if(nx)nx.onclick=function(){step=3;render()};
  var cf=$('#cf');if(cf)cf.onclick=function(){var n=$('#fn').value.trim(),p=$('#fp').value.trim();S.n=n;S.p=p;
   if(n.length<2){$('#er').textContent='اكتب الاسم';return}
-  if(!/^01[0125][0-9]{8}$/.test(p.replace(/\s/g,''))){$('#er').textContent='اكتب رقم موبايل مصري صحيح من 11 رقم';return}
+  var normalizedPhone=p.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[\s-]/g,'');
+  if(!/^01[0125][0-9]{8}$/.test(normalizedPhone)){$('#er').textContent='اكتب رقم موبايل مصري صحيح من 11 رقم';return}
+  S.p=normalizedPhone;
   step=4;render();confetti()};
+ var wa=$('#waSend');if(wa)wa.onclick=function(){
+  var phone='201222715025';
+  var message='السلام عليكم، أرغب في الاستفسار عن طلب حجز:\nالاسم: '+S.n+'\nرقم الهاتف: '+S.p+'\nالكورس: '+S.c+'\nالفرع: '+S.b+'\nاليوم المفضّل: '+S.d+'\nالوقت المفضّل: '+S.t+'\nبرجاء تأكيد السعر وتوافر الموعد.';
+  var url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+  window.open(url,'_blank','noopener,noreferrer');
+ };
  var ag=$('#again');if(ag)ag.onclick=function(){S={};step=0;render()}}
 function confetti(){var c=['#ffc233','#ff9d1c','#35d07f','#4d8cff','#fff'];for(var i=0;i<40;i++){var e=document.createElement('i');e.className='conf';e.style.right=Math.random()*100+'%';e.style.background=c[i%5];e.style.animationDelay=Math.random()*.6+'s';$('#app').appendChild(e);setTimeout(function(x){x.remove()},3400,e)}}
 render();
+</script>
+<script>
+/* Runtime guard: keep the interface usable if a non-critical animation fails. */
+window.addEventListener('error',function(event){
+  if(event&&event.message) console.error('واجهة أكاديمية القائد:',event.message);
+});
+document.querySelectorAll('a[target="_blank"]').forEach(function(a){a.rel='noopener noreferrer'});
 </script>
 </body>
 </html>
